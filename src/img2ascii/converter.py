@@ -38,15 +38,22 @@ class AsciiArt:
         return self.text
 
 
-def load_image(source: str | Path | BinaryIO | Image.Image) -> Image.Image:
-    """Open an image, honour EXIF rotation and flatten transparency onto black."""
-    img = source if isinstance(source, Image.Image) else Image.open(source)
-    img = ImageOps.exif_transpose(img)
+def load_image(
+    source: str | Path | BinaryIO | Image.Image,
+    background: tuple[int, int, int] = (0, 0, 0),
+) -> Image.Image:
+    """Open an image, honour EXIF rotation and flatten transparency onto background."""
+    if isinstance(source, Image.Image):
+        img = ImageOps.exif_transpose(source)
+    else:
+        with Image.open(source) as opened:
+            img = ImageOps.exif_transpose(opened)
+            img.load()
 
     if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
         rgba = img.convert("RGBA")
-        background = Image.new("RGBA", rgba.size, (0, 0, 0, 255))
-        img = Image.alpha_composite(background, rgba)
+        bg = Image.new("RGBA", rgba.size, (*background, 255))
+        img = Image.alpha_composite(bg, rgba)
 
     return img.convert("RGB")
 
@@ -72,7 +79,8 @@ def convert(
         raise ValueError("char_aspect must be > 0")
 
     ramp = get_charset(charset)
-    img = load_image(source)
+    bg = (255, 255, 255) if invert else (0, 0, 0)
+    img = load_image(source, background=bg)
 
     if brightness != 1.0:
         img = ImageEnhance.Brightness(img).enhance(brightness)

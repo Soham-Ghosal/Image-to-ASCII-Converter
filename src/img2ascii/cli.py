@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         art = convert(
             args.image,
-            width=args.width or _default_width(),
+            width=args.width if args.width is not None else _default_width(),
             charset=args.charset,
             invert=args.invert,
             color=args.color,

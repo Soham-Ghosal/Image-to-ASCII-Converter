@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII ART · Turn any image into ASCII art</title>
+  <meta name="description" content="Free online image to ASCII art converter. True color, retro palettes, dithering, custom characters, live webcam, before/after compare, and export to TXT, HTML and PNG. Runs 100% in your browser.">
+  <meta name="theme-color" content="#07080c">
+  <meta property="og:title" content="ASCII ART · Image to ASCII Converter">
+  <meta property="og:description" content="Turn any image or webcam feed into ASCII art right in your browser. Export as TXT, HTML, or PNG.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <!-- ============ Header ============ -->
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ASCII ART home">
+      <img class="brand-mark" src="assets/favicon.svg" alt="" width="32" height="32">
+      <span class="brand-name">ASCII<span class="grad-text">ART</span></span>
+      <span class="brand-tag">Image → ASCII Studio</span>
+    </a>
+    <nav class="topnav">
+      <span class="privacy-pill" title="All processing happens locally in your browser">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        100% private
+      </span>
+      <a class="btn btn-ghost" href="https://github.com/Soham-Ghosal/Image-to-ASCII-Converter" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        <span class="hide-sm">GitHub</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- ============ Main ============ -->
+  <main class="layout">
+    <!-- ---------- Controls ---------- -->
+    <aside class="controls" aria-label="Settings">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Image</h2>
+          <button type="button" class="btn btn-soft btn-xs" id="cam-btn" title="Use live webcam">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7l-7 5 7 5V7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span id="cam-btn-label">Camera</span>
+          </button>
+        </div>
+        <label class="dropzone" id="dropzone" tabindex="0">
+          <input type="file" id="file-input" accept="image/*" hidden>
+          <img id="thumb" alt="Selected image preview" hidden>
+          <video id="cam-video" playsinline muted hidden></video>
+          <span class="dz-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <strong>Drop an image here</strong>
+            <span>or click to browse · paste with Ctrl+V</span>
+          </span>
+          <span class="dz-change">Change image</span>
+        </label>
+        <div class="file-row">
+          <span id="file-meta" class="muted truncate">PNG, JPG, GIF, WebP, BMP, SVG</span>
+        </div>
+        <div class="sample-bar" aria-label="Try a sample image">
+          <span class="sample-label">Samples</span>
+          <div class="sample-pills">
+            <button type="button" class="pill" data-sample="planet">Planet</button>
+            <button type="button" class="pill" data-sample="prism">Prism</button>
+            <button type="button" class="pill" data-sample="sunset">Sunset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Characters</h2>
+        <div class="chips" role="radiogroup" aria-label="Character set" id="charset-group">
+          <button type="button" class="chip" role="radio" data-charset="simple"><b>Simple</b><code> .:-=+*#%@</code></button>
+          <button type="button" class="chip" role="radio" data-charset="detailed"><b>Detailed</b><code>.'`^",:;Il!i&gt;&lt;~+</code></button>
+          <button type="button" class="chip" role="radio" data-charset="blocks"><b>Blocks</b><code> ░▒▓█</code></button>
+          <button type="button" class="chip" role="radio" data-charset="braille"><b>Braille</b><code> ⡀⡄⡆⡇⣇⣧⣷⣿</code></button>
+          <button type="button" class="chip" role="radio" data-charset="binary"><b>Binary</b><code> #</code></button>
+          <button type="button" class="chip" role="radio" data-charset="custom"><b>Custom</b><code>your own ramp</code></button>
+        </div>
+        <div class="custom-wrap" id="custom-wrap" hidden>
+          <div class="input-row">
+            <input type="text" class="text-input" id="custom-chars" spellcheck="false" autocomplete="off" aria-label="Custom characters, light to heavy">
+            <button type="button" class="btn btn-icon" id="reverse-custom-btn" title="Reverse character order" aria-label="Reverse character order">⇄</button>
+          </div>
+          <p class="hint" id="custom-hint">Order from lightest to heaviest. At least 2 characters.</p>
+        </div>
+
+        <h3 class="sub-title">Palette</h3>
+        <div class="palette-grid" role="radiogroup" aria-label="Color palette" id="palette-group">
+          <button type="button" class="pal-btn" role="radio" data-palette="mono" title="Clean monochrome">
+            <span class="pal-dot pal-mono"></span>Mono
+          </button>
+          <button type="button" class="pal-btn" role="radio" data-palette="color" title="Original RGB colors">
+            <span class="pal-dot pal-color"></span>Color
+          </button>
+          <button type="button" class="pal-btn" role="radio" data-palette="matrix" title="Phosphor green">
+            <span class="pal-dot pal-matrix"></span>Matrix
+          </button>
+          <button type="button" class="pal-btn" role="radio" data-palette="amber" title="Retro CRT amber">
+            <span class="pal-dot pal-amber"></span>Amber
+          </button>
+          <button type="button" class="pal-btn" role="radio" data-palette="neon" title="Violet to cyan gradient">
+            <span class="pal-dot pal-neon"></span>Neon
+          </button>
+        </div>
+
+        <div class="switches">
+          <label class="switch">
+            <span class="switch-text"><strong>Invert</strong><small>Swap light and dark</small></span>
+            <input type="checkbox" id="opt-invert"><span class="track" aria-hidden="true"></span>
+          </label>
+          <label class="switch">
+            <span class="switch-text"><strong>Dither</strong><small>Smoother shading with few chars</small></span>
+            <input type="checkbox" id="opt-dither"><span class="track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Adjust</h2>
+          <span class="mini-tip">Double-click to reset</span>
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="opt-width">Width</label><output id="val-width" for="opt-width" title="Double-click to reset"></output></div>
+          <input type="range" id="opt-width" min="20" max="300" step="1" title="Double-click to reset">
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="opt-brightness">Brightness</label><output id="val-brightness" for="opt-brightness" title="Double-click to reset"></output></div>
+          <input type="range" id="opt-brightness" min="0" max="2" step="0.05" title="Double-click to reset">
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="opt-contrast">Contrast</label><output id="val-contrast" for="opt-contrast" title="Double-click to reset"></output></div>
+          <input type="range" id="opt-contrast" min="0" max="3" step="0.05" title="Double-click to reset">
+        </div>
+        <div class="field" id="sat-field" hidden>
+          <div class="field-head"><label for="opt-saturation">Saturation</label><output id="val-saturation" for="opt-saturation" title="Double-click to reset"></output></div>
+          <input type="range" id="opt-saturation" min="0" max="2.5" step="0.05" title="Double-click to reset">
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="opt-aspect">Character aspect</label><output id="val-aspect" for="opt-aspect" title="Double-click to reset to auto"></output></div>
+          <input type="range" id="opt-aspect" min="0.3" max="1" step="0.01" title="Double-click to reset to auto">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Display</h2>
+        <div class="segmented" role="radiogroup" aria-label="Background" id="bg-group">
+          <button type="button" role="radio" data-bg="dark"><span class="swatch swatch-dark"></span>Dark</button>
+          <button type="button" role="radio" data-bg="light"><span class="swatch swatch-light"></span>Light</button>
+        </div>
+        <label class="switch">
+          <span class="switch-text"><strong>Fit to screen</strong><small>Auto-size the preview</small></span>
+          <input type="checkbox" id="opt-fit"><span class="track" aria-hidden="true"></span>
+        </label>
+        <div class="field">
+          <div class="field-head"><label for="opt-zoom">Font size</label><output id="val-zoom" for="opt-zoom"></output></div>
+          <input type="range" id="opt-zoom" min="2" max="24" step="0.5">
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" id="reset-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reset settings
+        </button>
+      </section>
+    </aside>
+
+    <!-- ---------- Output ---------- -->
+    <section class="output" aria-label="Result">
+      <div class="toolbar">
+        <div class="stats">
+          <span class="badge badge-live" id="live-badge" hidden><span class="live-dot"></span>LIVE</span>
+          <span class="badge" id="dims" title="Columns × rows">No image</span>
+          <span class="badge badge-dim" id="timing" hidden></span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-soft" id="snap-btn" hidden title="Freeze current camera frame">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+            Snap
+          </button>
+          <button type="button" class="btn" id="compare-btn" disabled aria-pressed="false" title="Compare original vs ASCII">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="hide-sm">Compare</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="copy-btn" disabled title="Copy as text">
+            <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m5 13 4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="hide-xs" id="copy-label">Copy</span>
+          </button>
+          <button type="button" class="btn" id="txt-btn" disabled title="Download .txt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            TXT
+          </button>
+          <button type="button" class="btn" id="html-btn" disabled title="Download .html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            HTML
+          </button>
+          <button type="button" class="btn" id="png-btn" disabled title="Download .png">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            PNG
+          </button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" data-bg="dark" data-palette="mono">
+        <div class="empty" id="empty-state">
+          <pre class="intro-art" id="intro-art" aria-hidden="true"></pre>
+          <h1>Turn any image into <span class="grad-text">ASCII art</span></h1>
+          <p>Drop a photo anywhere, paste from clipboard, or use your camera. Everything runs locally in your browser.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="choose-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Choose image
+            </button>
+            <button type="button" class="btn btn-lg" id="sample-btn-2">Try a sample</button>
+            <button type="button" class="btn btn-ghost btn-lg" id="cam-btn-2">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7l-7 5 7 5V7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              Live camera
+            </button>
+          </div>
+        </div>
+
+        <div class="art-wrap" id="art-wrap" hidden>
+          <pre class="ascii" id="output" aria-label="ASCII art output"></pre>
+          <div class="compare-layer" id="compare-layer" style="--split: 50%" hidden>
+            <img id="compare-img" alt="Original image for comparison" draggable="false">
+            <span class="compare-tag compare-tag-left">Original</span>
+            <span class="compare-tag compare-tag-right">ASCII</span>
+            <div class="compare-divider" id="compare-divider" role="slider" tabindex="0"
+                 aria-label="Slide to compare original and ASCII" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <span class="compare-knob" aria-hidden="true">⇄</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>ASCII ART · Runs 100% in your browser — your images never leave your device.</span>
+    <a href="https://github.com/Soham-Ghosal/Image-to-ASCII-Converter" target="_blank" rel="noopener">Open source on GitHub</a>
+  </footer>
+
+  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+    <div class="drop-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong>Drop to convert</strong>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/converter.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -47,6 +47,14 @@ def test_custom_charset_and_invalid():
 def test_transparent_pixels_become_blank():
     art = convert(solid((255, 0, 0, 0), mode="RGBA"), width=10)
     assert set(art.text.replace("\n", "")) == {" "}
+    art_inv = convert(solid((255, 0, 0, 0), mode="RGBA"), width=10, invert=True)
+    assert set(art_inv.text.replace("\n", "")) == {" "}
+
+
+def test_cli_zero_width_rejected(tmp_path):
+    img_path = tmp_path / "in.png"
+    solid((255, 255, 255)).save(img_path)
+    assert main([str(img_path), "-w", "0"]) == 1
 
 
 def test_color_output():

@@ -7,6 +7,7 @@ CHARSETS: dict[str, str] = {
         "$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,\"^`'. "
     )[::-1],
     "blocks": " ░▒▓█",
+    "braille": " ⡀⡄⡆⡇⣇⣧⣷⣿",
     "binary": " #",
 }
 
