@@ -1,0 +1,98 @@
+# =====================================================================
+#  SECRETS & SENSITIVE INFO  -- never commit these
+# =====================================================================
+
+# Environment files (API keys, tokens, passwords)
+.env
+.env.*
+*.env
+# ...but the template (no real values) IS committed:
+!.env.example
+
+# Secret / credential files
+secrets/
+secret/
+credentials/
+*secret*.json
+*secrets*.json
+*credentials*.json
+client_secret*.json
+service-account*.json
+*-service-account.json
+token.json
+tokens.json
+*.token
+api_keys.*
+apikeys.*
+*.apikey
+
+# Local config overrides that may hold keys
+config.local.*
+settings.local.*
+local_settings.py
+*.local.json
+.secrets.toml
+
+# Private keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.ppk
+
+# Cloud / tool credential stores
+.aws/
+.azure/
+.gcloud/
+.netrc
+.pypirc
+.npmrc
+.docker/config.json
+
+# Databases & logs (can contain personal data)
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# =====================================================================
+#  PYTHON / ENVIRONMENT
+# =====================================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# =====================================================================
+#  EDITORS / OS
+# =====================================================================
+.vscode/*
+!.vscode/settings.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =====================================================================
+#  PROJECT OUTPUT
+# =====================================================================
+output/
