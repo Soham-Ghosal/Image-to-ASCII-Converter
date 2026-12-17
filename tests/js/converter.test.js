@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const web = path.join(__dirname, "..", "..", "web", "js");
-const { CHARSETS, convert, gridSize, getCharset } = require(path.join(web, "converter.js"));
-const { toText, toColorMarkup, toHTMLDocument } = require(path.join(web, "render.js"));
+const { CHARSETS, convert, gridSize, getCharset, parseHex } = require(path.join(web, "converter.js"));
+const { toText, toColorMarkup, toHTMLDocument, isLightHex } = require(path.join(web, "render.js"));
 
 function solid(w, h, [r, g, b, a = 255]) {
   const px = new Uint8ClampedArray(w * h * 4);
@@ -86,12 +86,55 @@ test("color output keeps RGB and renders spans", () => {
   assert.match(toColorMarkup(r), /<span style="color:#0a141e">/);
 });
 
-test("palette styles are reflected in HTML export", () => {
+test("palette styles, custom ink, scanlines and bold are reflected in HTML export", () => {
   const r = convert(solid(3, 1, [255, 255, 255]), 3, 1);
-  const mat = toHTMLDocument(r, { palette: "matrix", mode: "dark" });
-  assert.ok(mat.includes("#34d399"));
-  const neon = toHTMLDocument(r, { palette: "neon", mode: "dark" });
-  assert.ok(neon.includes("linear-gradient"));
+  assert.ok(toHTMLDocument(r, { palette: "matrix", bg: "#0b0d12" }).includes("#34d399"));
+  assert.ok(toHTMLDocument(r, { palette: "neon", bg: "#0b0d12" }).includes("linear-gradient"));
+  assert.ok(toHTMLDocument(r, { palette: "sunset", bg: "#0b0d12" }).includes("#fb7185"));
+  assert.ok(toHTMLDocument(r, { palette: "custom", inkColor: "#ff00aa", bg: "#071a33", bold: true, scanlines: true }).includes("#ff00aa"));
+  assert.ok(toHTMLDocument(r, { bg: "#071a33", scanlines: true }).includes("repeating-linear-gradient"));
+  assert.equal(isLightHex("#ffffff"), true);
+  assert.equal(isLightHex("#071a33"), false);
+});
+
+test("alphabet and creative charsets all exist and map density", () => {
+  for (const key of ["uppercase", "lowercase", "numbers", "binary01", "hex", "katakana", "morse", "boxdraw", "stars", "dots", "slashes", "minimal"]) {
+    assert.ok(CHARSETS[key], key);
+    assert.equal(CHARSETS[key][0], " ", key);
+  }
+  const r = convert(solid(4, 1, [255, 255, 255]), 4, 1, { charset: "uppercase" });
+  assert.equal(r.rows[0], "WWWW");
+  const bin = convert(solid(4, 1, [255, 255, 255]), 4, 1, { charset: "binary01" });
+  assert.equal(bin.rows[0], "1111");
+});
+
+test("word fill mode repeats typed phrase on bright pixels and keeps dark pixels blank", () => {
+  const bright = convert(solid(10, 1, [255, 255, 255]), 10, 1, { word: "HI" });
+  assert.equal(bright.rows[0], "HI HI HI H");
+  const dark = convert(solid(10, 1, [0, 0, 0]), 10, 1, { word: "HI" });
+  assert.equal(dark.rows[0], "          ");
+});
+
+test("duotone maps shadows to first color and highlights to second color", () => {
+  assert.deepEqual(parseHex("#ff0080"), [255, 0, 128]);
+  const px = new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255]);
+  const r = convert(px, 2, 1, { duotone: ["#102030", "#f0e0d0"] });
+  assert.deepEqual([...r.colors], [16, 32, 48, 240, 224, 208]);
+});
+
+test("edge detection (sketch mode) draws vertical edges on a sharp left/right split", () => {
+  const w = 8, h = 6;
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const v = x < 4 ? 0 : 255;
+      px.set([v, v, v, 255], (y * w + x) * 4);
+    }
+  }
+  const r = convert(px, w, h, { edges: true });
+  assert.ok(r.rows[2].includes("|"), `expected vertical edge in "${r.rows[2]}"`);
+  assert.equal(r.rows[2][0], " ");
+  assert.equal(r.rows[2][7], " ");
 });
 
 test("markup and documents escape HTML", () => {

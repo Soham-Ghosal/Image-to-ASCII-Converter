@@ -1,6 +1,7 @@
 """Character ramps, ordered from lightest "ink" (space) to heaviest."""
 
 CHARSETS: dict[str, str] = {
+    # Classic
     "simple": " .:-=+*#%@",
     # Classic 70-level ramp (Paul Bourke), reversed so it goes light -> heavy.
     "detailed": (
@@ -8,7 +9,21 @@ CHARSETS: dict[str, str] = {
     )[::-1],
     "blocks": " ░▒▓█",
     "braille": " ⡀⡄⡆⡇⣇⣧⣷⣿",
+    "dots": " .·•oO0@",
+    "slashes": " .:/|\\X#",
+    "minimal": " .:;+xX$",
     "binary": " #",
+    # Alphabets & digits (ordered by approximate monospace ink density)
+    "uppercase": " .ILTJCFSVYZKXPUAEOHDGRNBQMW",
+    "lowercase": " .ilrtcvxzsunoekhypdbqgmw",
+    "numbers": " .1723549608",
+    "binary01": " 01",
+    "hex": " .173254960ACFDEB8",
+    "katakana": " ･ｰｦｧｨｩｪｫｯｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉ",
+    "morse": " .·:-=═",
+    # Creative
+    "boxdraw": " ·─│┌┐└┘├┤┬┴┼╬█",
+    "stars": " .·:+*✦✧★",
 }
 
 DEFAULT_CHARSET = "simple"

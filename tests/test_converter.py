@@ -80,3 +80,10 @@ def test_cli_writes_file(tmp_path):
 
 def test_cli_missing_file(tmp_path):
     assert main([str(tmp_path / "nope.png")]) == 2
+
+
+def test_all_named_charsets_start_with_space():
+    for name, ramp in CHARSETS.items():
+        assert len(ramp) >= 2, name
+        assert ramp[0] == " ", name
+    assert "uppercase" in CHARSETS and "katakana" in CHARSETS and "binary01" in CHARSETS

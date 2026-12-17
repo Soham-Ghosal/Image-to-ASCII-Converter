@@ -1,46 +1,129 @@
 /*!
- * ASCII ART - UI controller.
+ * ASCII ART - interactive studio controller.
  */
 (function () {
   "use strict";
 
   const { CHARSETS, convert, gridSize } = window.AsciiConverter;
   const Render = window.AsciiRender;
+  const Samples = window.AsciiSamples;
 
   // ------------------------------------------------------------------ config
-  const STORAGE_KEY = "ascii-art:settings:v2";
-  const VALID_CHARSETS = new Set([...Object.keys(CHARSETS), "custom"]);
-  const VALID_PALETTES = new Set(["mono", "color", "matrix", "amber", "neon"]);
-  const THEMES = {
-    dark: { bg: "#0b0d12", fg: "#e8e9ee" },
-    light: { bg: "#ffffff", fg: "#16181d" },
+  const STORAGE_KEY = "ascii-art:settings:v3";
+  const VALID_CHARSETS = new Set([...Object.keys(CHARSETS), "word", "custom"]);
+  const VALID_PALETTES = new Set(["mono", "color", "custom", "duotone", "matrix", "amber", "neon", "sunset", "cyber"]);
+  const VALID_FONTS = new Set(Object.keys(Render.FONTS));
+  const SAMPLE_ORDER = ["planet", "prism", "sunset", "wave", "cat"];
+  const BG_PRESETS = { dark: "#0b0d12", light: "#ffffff" };
+
+  const CHARSET_TO_CAT = {
+    simple: "classic", detailed: "classic", blocks: "classic", braille: "classic",
+    dots: "classic", slashes: "classic", minimal: "classic", binary: "classic",
+    uppercase: "alphabets", lowercase: "alphabets", numbers: "alphabets",
+    binary01: "alphabets", hex: "alphabets", katakana: "alphabets",
+    boxdraw: "creative", stars: "creative", morse: "creative", word: "creative",
   };
+
+  const PRESETS = {
+    classic: {
+      charset: "simple", edges: false, palette: "mono", bg: "dark",
+      invert: false, dither: false, bold: false, glow: false, scanlines: false, font: "jetbrains",
+      brightness: 1, contrast: 1,
+    },
+    colorpop: {
+      charset: "detailed", edges: false, palette: "color", bg: "dark",
+      invert: false, dither: false, bold: false, glow: false, scanlines: false, font: "jetbrains",
+      saturation: 1.45, brightness: 1.05, contrast: 1.15,
+    },
+    matrix: {
+      charset: "katakana", edges: false, palette: "matrix", bg: "custom", bgColor: "#02140b",
+      invert: false, dither: false, bold: true, glow: true, scanlines: true, font: "jetbrains",
+      brightness: 1.1, contrast: 1.25,
+    },
+    cyberpunk: {
+      charset: "braille", edges: false, palette: "duotone", duoA: "#4c1d95", duoB: "#22d3ee",
+      bg: "custom", bgColor: "#080614", invert: false, dither: true, bold: false, glow: true,
+      scanlines: false, font: "jetbrains", brightness: 1.05, contrast: 1.2,
+    },
+    blueprint: {
+      charset: "simple", edges: true, palette: "custom", inkColor: "#7dd3fc",
+      bg: "custom", bgColor: "#071a33", invert: false, dither: false, bold: true, glow: true,
+      scanlines: false, font: "plex", brightness: 1, contrast: 1.35,
+    },
+    crt: {
+      charset: "blocks", edges: false, palette: "amber", bg: "custom", bgColor: "#140d04",
+      invert: false, dither: true, bold: false, glow: true, scanlines: true, font: "vt323",
+      brightness: 1.05, contrast: 1.15,
+    },
+    alphabet: {
+      charset: "uppercase", edges: false, palette: "neon", bg: "dark",
+      invert: false, dither: false, bold: true, glow: false, scanlines: false, font: "space",
+      brightness: 1, contrast: 1.15,
+    },
+    binary: {
+      charset: "binary01", edges: false, palette: "cyber", bg: "custom", bgColor: "#050914",
+      invert: false, dither: true, bold: true, glow: true, scanlines: false, font: "jetbrains",
+      brightness: 1, contrast: 1.25,
+    },
+    newspaper: {
+      charset: "detailed", edges: false, palette: "mono", bg: "custom", bgColor: "#faf6ee",
+      invert: true, dither: true, bold: false, glow: false, scanlines: false, font: "courier",
+      brightness: 1, contrast: 1.25,
+    },
+    wordpop: {
+      charset: "word", word: "ASCII", edges: false, palette: "sunset", bg: "dark",
+      invert: false, dither: false, bold: true, glow: false, scanlines: false, font: "jetbrains",
+      brightness: 1.05, contrast: 1.2,
+    },
+  };
+
   const DEFAULTS = Object.freeze({
     charset: "simple",
+    word: "ASCII",
     custom: " .oO@",
+    edges: false,
     palette: "mono",
+    inkColor: "#38bdf8",
+    duoA: "#4c1d95",
+    duoB: "#22d3ee",
     invert: false,
     dither: false,
     width: 120,
     brightness: 1,
     contrast: 1,
     saturation: 1,
-    aspect: null, // null = auto (match the preview font)
+    aspect: null, // null = auto (match active preview font)
     bg: "dark",
+    bgColor: "#071a33",
+    transparentBg: false,
+    font: "jetbrains",
+    bold: false,
+    glow: false,
+    scanlines: false,
     fit: true,
     zoom: 8,
   });
 
   // ------------------------------------------------------------------ state
   let settings = loadSettings();
-  let source = null; // { image, width, height, name, url }
+  let activeCat = CHARSET_TO_CAT[settings.charset] || "classic";
+  let sourceTab = "image";
+  let bannerStyle = "bold";
+  let bannerFill = "gradient";
+  let source = null; // { image, width, height, name, url, meta }
   let pixelCache = null;
   let lastResult = null;
   let charRatio = 0.6;
   let renderQueued = false;
   let stopIntro = null;
   let comparing = false;
+  let peeking = false;
   let splitPct = 50;
+  let activePreset = "";
+  let sampleIdx = 0;
+  let lastHoveredHex = "";
+  let undoStack = [];
+  let lastUndoAt = 0;
 
   // Webcam state
   let camStream = null;
@@ -51,6 +134,13 @@
   // ------------------------------------------------------------------ elements
   const $ = (id) => document.getElementById(id);
   const el = {
+    sourceTabs: $("source-tabs"),
+    paneImage: $("pane-image"),
+    paneText: $("pane-text"),
+    sampleBar: $("sample-bar"),
+    camControls: $("cam-controls"),
+    rotateBtn: $("rotate-btn"),
+    flipBtn: $("flip-btn"),
     fileInput: $("file-input"),
     dropzone: $("dropzone"),
     thumb: $("thumb"),
@@ -60,25 +150,54 @@
     camBtnLabel: $("cam-btn-label"),
     fileMeta: $("file-meta"),
     sampleBtn2: $("sample-btn-2"),
+    textBtn2: $("text-btn-2"),
     chooseBtn: $("choose-btn"),
+    bannerText: $("banner-text"),
+    bannerStyleGroup: $("banner-style-group"),
+    bannerFillGroup: $("banner-fill-group"),
+    charsetTabs: $("charset-tabs"),
     charsetGroup: $("charset-group"),
+    wordWrap: $("word-wrap"),
+    wordInput: $("word-input"),
     customWrap: $("custom-wrap"),
     customChars: $("custom-chars"),
     reverseCustomBtn: $("reverse-custom-btn"),
     customHint: $("custom-hint"),
-    paletteGroup: $("palette-group"),
+    edges: $("opt-edges"),
     invert: $("opt-invert"),
     dither: $("opt-dither"),
+    paletteGroup: $("palette-group"),
+    palCustomDot: $("pal-custom-dot"),
+    palDuoDot: $("pal-duo-dot"),
+    customInkPanel: $("custom-ink-panel"),
+    inkColor: $("ink-color"),
+    inkHex: $("ink-hex"),
+    duotonePanel: $("duotone-panel"),
+    duoA: $("duo-a"),
+    duoB: $("duo-b"),
+    swapDuoBtn: $("swap-duo-btn"),
+    satField: $("sat-field"),
+    saturation: $("opt-saturation"),
+    bgGroup: $("bg-group"),
+    bgCustomSwatch: $("bg-custom-swatch"),
+    customBgPanel: $("custom-bg-panel"),
+    bgColor: $("bg-color"),
+    bgHex: $("bg-hex"),
+    transparent: $("opt-transparent"),
     width: $("opt-width"),
     brightness: $("opt-brightness"),
     contrast: $("opt-contrast"),
-    satField: $("sat-field"),
-    saturation: $("opt-saturation"),
     aspect: $("opt-aspect"),
-    bgGroup: $("bg-group"),
+    font: $("opt-font"),
+    bold: $("opt-bold"),
+    glow: $("opt-glow"),
+    scanlines: $("opt-scanlines"),
     fit: $("opt-fit"),
     zoom: $("opt-zoom"),
+    undoBtn: $("undo-btn"),
     resetBtn: $("reset-btn"),
+    presetsBar: $("presets-bar"),
+    shuffleBtn: $("shuffle-btn"),
     liveBadge: $("live-badge"),
     dims: $("dims"),
     timing: $("timing"),
@@ -89,7 +208,9 @@
     txtBtn: $("txt-btn"),
     htmlBtn: $("html-btn"),
     pngBtn: $("png-btn"),
+    stageShell: $("stage-shell"),
     stage: $("stage"),
+    scanlinesOverlay: $("scanlines-overlay"),
     empty: $("empty-state"),
     introArt: $("intro-art"),
     artWrap: $("art-wrap"),
@@ -97,6 +218,17 @@
     compareLayer: $("compare-layer"),
     compareImg: $("compare-img"),
     compareDivider: $("compare-divider"),
+    inspectorChip: $("inspector-chip"),
+    inspSwatch: $("insp-swatch"),
+    inspText: $("insp-text"),
+    zoomDock: $("zoom-dock"),
+    zoomOutBtn: $("zoom-out-btn"),
+    zoomFitBtn: $("zoom-fit-btn"),
+    zoomInBtn: $("zoom-in-btn"),
+    fullscreenBtn: $("fullscreen-btn"),
+    shortcutsBtn: $("shortcuts-btn"),
+    shortcutsModal: $("shortcuts-modal"),
+    shortcutsClose: $("shortcuts-close"),
     dropOverlay: $("drop-overlay"),
     toast: $("toast"),
   };
@@ -105,6 +237,8 @@
   const round2 = (n) => Math.round(n * 100) / 100;
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const num = (v, fallback, lo, hi) => (typeof v === "number" && Number.isFinite(v) ? clamp(v, lo, hi) : fallback);
+  const pickHex = (v, fb) => Render.sanitizeHex(v, fb);
+  const rgbToHex = (r, g, b) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
 
   function loadSettings() {
     try {
@@ -112,8 +246,13 @@
       if (!raw || typeof raw !== "object") return Object.assign({}, DEFAULTS);
       return {
         charset: VALID_CHARSETS.has(raw.charset) ? raw.charset : DEFAULTS.charset,
+        word: typeof raw.word === "string" ? raw.word.slice(0, 60) : DEFAULTS.word,
         custom: typeof raw.custom === "string" ? raw.custom : DEFAULTS.custom,
+        edges: Boolean(raw.edges),
         palette: VALID_PALETTES.has(raw.palette) ? raw.palette : DEFAULTS.palette,
+        inkColor: pickHex(raw.inkColor, DEFAULTS.inkColor),
+        duoA: pickHex(raw.duoA, DEFAULTS.duoA),
+        duoB: pickHex(raw.duoB, DEFAULTS.duoB),
         invert: Boolean(raw.invert),
         dither: Boolean(raw.dither),
         width: Math.round(num(raw.width, DEFAULTS.width, 20, 300)),
@@ -121,9 +260,15 @@
         contrast: num(raw.contrast, DEFAULTS.contrast, 0, 3),
         saturation: num(raw.saturation, DEFAULTS.saturation, 0, 2.5),
         aspect: raw.aspect == null ? null : num(raw.aspect, 0.6, 0.3, 1),
-        bg: raw.bg === "light" ? "light" : "dark",
+        bg: raw.bg === "light" || raw.bg === "custom" ? raw.bg : "dark",
+        bgColor: pickHex(raw.bgColor, DEFAULTS.bgColor),
+        transparentBg: Boolean(raw.transparentBg),
+        font: VALID_FONTS.has(raw.font) ? raw.font : DEFAULTS.font,
+        bold: Boolean(raw.bold),
+        glow: Boolean(raw.glow),
+        scanlines: Boolean(raw.scanlines),
         fit: raw.fit === undefined ? DEFAULTS.fit : Boolean(raw.fit),
-        zoom: num(raw.zoom, DEFAULTS.zoom, 2, 24),
+        zoom: num(raw.zoom, DEFAULTS.zoom, 2, 28),
       };
     } catch (_) {
       return Object.assign({}, DEFAULTS);
@@ -134,22 +279,78 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch (_) {
-      /* storage unavailable (private mode) - settings just won't persist */
+      /* storage unavailable */
     }
   }
 
-  function update(patch) {
+  function pushUndo(coalesce) {
+    const now = performance.now();
+    if (coalesce && now - lastUndoAt < 500 && undoStack.length > 0) return;
+    lastUndoAt = now;
+    undoStack.push(Object.assign({}, settings));
+    if (undoStack.length > 35) undoStack.shift();
+  }
+
+  function update(patch, opts) {
+    const o = opts || {};
+    if (!o.skipUndo) pushUndo(o.coalesce);
+    const prevFont = settings.font;
+    const prevBold = settings.bold;
     Object.assign(settings, patch);
+    if (!o.keepPreset) activePreset = "";
+    if (patch.charset && CHARSET_TO_CAT[patch.charset]) activeCat = CHARSET_TO_CAT[patch.charset];
+    if (settings.font !== prevFont || settings.bold !== prevBold) {
+      charRatio = measureCharRatio();
+      pixelCache = null;
+      if (document.fonts && document.fonts.load) {
+        const spec = `${settings.bold ? "700 " : ""}16px ${Render.fontStack(settings.font)}`;
+        document.fonts.load(spec).then(() => {
+          const r = measureCharRatio();
+          if (Math.abs(r - charRatio) > 0.005) {
+            charRatio = r;
+            pixelCache = null;
+            syncUI();
+            scheduleRender();
+          }
+        }).catch(() => {});
+      }
+    }
     saveSettings();
     syncUI();
     scheduleRender();
   }
 
+  function undo() {
+    if (!undoStack.length) return;
+    const prev = undoStack.pop();
+    const fontChanged = prev.font !== settings.font || prev.bold !== settings.bold;
+    settings = prev;
+    if (CHARSET_TO_CAT[settings.charset]) activeCat = CHARSET_TO_CAT[settings.charset];
+    activePreset = "";
+    if (fontChanged) {
+      charRatio = measureCharRatio();
+      pixelCache = null;
+    }
+    saveSettings();
+    syncUI();
+    scheduleRender();
+    toast("Undid last change");
+  }
+
   function measureCharRatio() {
     const ctx = document.createElement("canvas").getContext("2d");
-    ctx.font = "100px " + Render.MONO_STACK;
+    ctx.font = `${settings.bold ? "700 " : ""}100px ${Render.fontStack(settings.font)}`;
     const w = ctx.measureText("M").width / 100;
     return w > 0.3 && w < 1 ? w : 0.6;
+  }
+
+  function resolvedBgHex() {
+    if (settings.bg === "custom") return settings.bgColor;
+    return BG_PRESETS[settings.bg] || BG_PRESETS.dark;
+  }
+
+  function resolvedFgHex() {
+    return Render.isLightHex(resolvedBgHex()) ? "#16181d" : "#e8e9ee";
   }
 
   function effectiveAspect() {
@@ -162,7 +363,21 @@
 
   function activeCharset() {
     if (settings.charset === "custom") return customIsValid() ? settings.custom : CHARSETS.simple;
+    if (settings.charset === "word") return CHARSETS.simple;
     return CHARSETS[settings.charset] || CHARSETS.simple;
+  }
+
+  /** Compute duotone ramp for Word Fill mode so every palette shades letters smoothly by luminance. */
+  function wordDuotoneForPalette() {
+    const bgHex = resolvedBgHex();
+    const isLight = Render.isLightHex(bgHex);
+    const dim = isLight ? "#9ca3af" : "#2b3040";
+    if (settings.palette === "custom") return [dim, settings.inkColor];
+    if (settings.palette === "mono") return [dim, resolvedFgHex()];
+    const p = Render.PALETTES[settings.palette];
+    if (!p) return [dim, resolvedFgHex()];
+    if (Array.isArray(p.dark)) return isLight ? p.light : p.dark;
+    return [dim, isLight ? p.light : p.dark];
   }
 
   function setFill(range) {
@@ -176,10 +391,7 @@
     if (!bytes && bytes !== 0) return "";
     const units = ["B", "KB", "MB", "GB"];
     let i = 0;
-    while (bytes >= 1024 && i < units.length - 1) {
-      bytes /= 1024;
-      i++;
-    }
+    while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
     return (i === 0 ? bytes : bytes.toFixed(1)) + " " + units[i];
   }
 
@@ -194,7 +406,7 @@
     el.toast.classList.toggle("is-error", !!isError);
     el.toast.classList.add("is-visible");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove("is-visible"), 2400);
+    toastTimer = setTimeout(() => el.toast.classList.remove("is-visible"), 2200);
   }
 
   function download(blob, filename) {
@@ -208,13 +420,41 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function isTypingTarget(target) {
+    if (!target) return false;
+    const tag = target.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+  }
+
   // ------------------------------------------------------------------ UI sync
+  function syncSourceTabs() {
+    for (const btn of el.sourceTabs.querySelectorAll("button")) {
+      btn.setAttribute("aria-selected", String(btn.dataset.srcTab === sourceTab));
+    }
+    const isText = sourceTab === "text";
+    const isCam = sourceTab === "camera";
+    el.paneImage.hidden = isText;
+    el.paneText.hidden = !isText;
+    el.sampleBar.hidden = isCam;
+    el.camControls.hidden = !isCam;
+  }
+
   function syncUI() {
+    // Charset tabs & chips
+    for (const tab of el.charsetTabs.querySelectorAll("button")) {
+      tab.setAttribute("aria-selected", String(tab.dataset.cat === activeCat));
+    }
     for (const chip of el.charsetGroup.querySelectorAll(".chip")) {
+      const visible = chip.dataset.cat === "all" || chip.dataset.cat === activeCat;
+      chip.hidden = !visible;
       const active = chip.dataset.charset === settings.charset;
       chip.setAttribute("aria-checked", String(active));
-      chip.tabIndex = active ? 0 : -1;
+      chip.tabIndex = active && visible ? 0 : -1;
     }
+
+    el.wordWrap.hidden = settings.charset !== "word";
+    if (el.wordInput.value !== settings.word) el.wordInput.value = settings.word;
+
     el.customWrap.hidden = settings.charset !== "custom";
     if (el.customChars.value !== settings.custom) el.customChars.value = settings.custom;
     const valid = customIsValid();
@@ -224,23 +464,55 @@
       ? "Order from lightest to heaviest. At least 2 characters."
       : "Add at least 2 characters (using Simple meanwhile).";
 
+    // Palettes & color pickers
     for (const p of el.paletteGroup.querySelectorAll(".pal-btn")) {
       const active = p.dataset.palette === settings.palette;
       p.setAttribute("aria-checked", String(active));
       p.tabIndex = active ? 0 : -1;
     }
+    el.palCustomDot.style.background = settings.inkColor;
+    el.palDuoDot.style.background = `linear-gradient(135deg, ${settings.duoA}, ${settings.duoB})`;
+    el.customInkPanel.hidden = settings.palette !== "custom";
+    el.duotonePanel.hidden = settings.palette !== "duotone";
     el.satField.hidden = settings.palette !== "color";
 
+    el.inkColor.value = settings.inkColor;
+    if (document.activeElement !== el.inkHex) el.inkHex.value = settings.inkColor.toUpperCase();
+    el.inkHex.classList.remove("is-invalid");
+    el.duoA.value = settings.duoA;
+    el.duoB.value = settings.duoB;
+
+    // Background
+    const bgHex = resolvedBgHex();
+    const isLight = Render.isLightHex(bgHex);
+    el.bgCustomSwatch.style.background = settings.bgColor;
+    el.customBgPanel.hidden = settings.bg !== "custom";
+    el.bgColor.value = settings.bgColor;
+    if (document.activeElement !== el.bgHex) el.bgHex.value = settings.bgColor.toUpperCase();
+    el.bgHex.classList.remove("is-invalid");
+    for (const b of el.bgGroup.querySelectorAll("button")) {
+      const active = b.dataset.bg === settings.bg;
+      b.setAttribute("aria-checked", String(active));
+      b.tabIndex = active ? 0 : -1;
+    }
+
+    // Toggles
+    el.edges.checked = settings.edges;
     el.invert.checked = settings.invert;
     el.dither.checked = settings.dither;
+    el.transparent.checked = settings.transparentBg;
+    el.bold.checked = settings.bold;
+    el.glow.checked = settings.glow;
+    el.scanlines.checked = settings.scanlines;
     el.fit.checked = settings.fit;
+    el.font.value = settings.font;
 
+    // Sliders
     el.width.value = settings.width;
     el.brightness.value = settings.brightness;
     el.contrast.value = settings.contrast;
     el.saturation.value = settings.saturation;
     el.aspect.value = effectiveAspect();
-
     if (!settings.fit) {
       el.zoom.value = settings.zoom;
       $("val-zoom").textContent = settings.zoom + "px";
@@ -257,30 +529,47 @@
 
     for (const r of [el.width, el.brightness, el.contrast, el.saturation, el.aspect, el.zoom]) setFill(r);
 
-    for (const b of el.bgGroup.querySelectorAll("button")) {
-      const active = b.dataset.bg === settings.bg;
-      b.setAttribute("aria-checked", String(active));
-      b.tabIndex = active ? 0 : -1;
-    }
-    el.stage.dataset.bg = settings.bg;
+    // Stage & typography CSS
+    el.stage.style.setProperty("--stage-bg", bgHex);
+    el.stage.style.setProperty("--stage-fg", resolvedFgHex());
+    el.stage.style.setProperty("--stage-ink", settings.inkColor);
+    el.stage.dataset.tone = isLight ? "light" : "dark";
     el.stage.dataset.palette = settings.palette;
+    el.stage.dataset.glow = String(settings.glow);
+    el.scanlinesOverlay.hidden = !settings.scanlines;
+    el.output.style.fontFamily = Render.fontStack(settings.font);
+    el.output.classList.toggle("is-bold", settings.bold);
+
+    // Preset chips & Undo button
+    for (const chip of el.presetsBar.querySelectorAll("[data-preset]")) {
+      chip.classList.toggle("is-active", chip.dataset.preset === activePreset);
+    }
+    el.undoBtn.disabled = undoStack.length === 0;
+  }
+
+  function syncCompareLayer() {
+    const show = Boolean(source) && !camStream && (comparing || peeking);
+    el.compareBtn.setAttribute("aria-pressed", String(comparing && !camStream && Boolean(source)));
+    el.compareLayer.hidden = !show;
+    el.compareLayer.classList.toggle("is-peek", peeking);
+    if (show) {
+      el.compareImg.src = source.url;
+      el.compareLayer.style.setProperty("--split", (peeking ? 100 : splitPct).toFixed(1) + "%");
+    }
   }
 
   function setComparing(on) {
     comparing = Boolean(on) && Boolean(source) && !camStream;
-    el.compareBtn.setAttribute("aria-pressed", String(comparing));
-    el.compareLayer.hidden = !comparing;
-    if (comparing && source) el.compareImg.src = source.url;
+    syncCompareLayer();
   }
 
   function setSplit(pct) {
     splitPct = clamp(pct, 0, 100);
-    el.compareLayer.style.setProperty("--split", splitPct.toFixed(1) + "%");
+    if (!peeking) el.compareLayer.style.setProperty("--split", splitPct.toFixed(1) + "%");
     el.compareDivider.setAttribute("aria-valuenow", String(Math.round(splitPct)));
   }
 
   // ------------------------------------------------------------------ pixels
-  /** High-quality downscale (repeated halving) preserving transparency for clean dark & light modes. */
   function sampleSource(cols, rows) {
     if (pixelCache && pixelCache.source === source && pixelCache.w === cols && pixelCache.h === rows) {
       return pixelCache.data;
@@ -315,6 +604,29 @@
     return data;
   }
 
+  function transformSource(kind) {
+    if (!source || camStream) return;
+    const c = document.createElement("canvas");
+    if (kind === "rotate") {
+      c.width = source.height;
+      c.height = source.width;
+      const g = c.getContext("2d");
+      g.translate(c.width / 2, c.height / 2);
+      g.rotate(Math.PI / 2);
+      g.drawImage(source.image, -source.width / 2, -source.height / 2);
+    } else {
+      c.width = source.width;
+      c.height = source.height;
+      const g = c.getContext("2d");
+      g.translate(c.width, 0);
+      g.scale(-1, 1);
+      g.drawImage(source.image, 0, 0);
+    }
+    const url = c.toDataURL("image/png");
+    const meta = `${source.name} · ${c.width}×${c.height}`;
+    setSource(c, c.width, c.height, source.name, url, meta);
+  }
+
   // ------------------------------------------------------------------ render
   function scheduleRender() {
     if (camStream || renderQueued) return;
@@ -327,10 +639,19 @@
 
   function renderPixels(pixels, cols, rows) {
     const t0 = performance.now();
+    const isWord = settings.charset === "word" && !settings.edges;
+    const isColor = settings.palette === "color";
+    let duotone = null;
+    if (settings.palette === "duotone") duotone = [settings.duoA, settings.duoB];
+    else if (isWord && !isColor) duotone = wordDuotoneForPalette();
+
     lastResult = convert(pixels, cols, rows, {
       charset: activeCharset(),
+      word: isWord ? (settings.word.trim() || "ASCII") : "",
+      edges: settings.edges,
       invert: settings.invert,
-      color: settings.palette === "color",
+      color: isColor,
+      duotone,
       dither: settings.dither,
       brightness: settings.brightness,
       contrast: settings.contrast,
@@ -356,22 +677,19 @@
     if (!lastResult) return;
     let fs;
     if (settings.fit) {
-      const pad = 32; // matches .ascii padding (16px * 2)
+      const pad = 32;
       const availW = Math.max(40, el.stage.clientWidth - pad);
       const availH = Math.max(40, el.stage.clientHeight - pad);
       fs = Math.min(availW / (lastResult.width * charRatio), availH / lastResult.height);
-      fs = clamp(Math.floor(fs * 10) / 10, 1, 40);
+      fs = clamp(Math.floor(fs * 10) / 10, 1, 44);
       el.output.style.fontSize = fs + "px";
 
-      // Guard against subpixel font-hinting overflow so Fit never shows tiny scrollbars.
-      const overW = el.output.offsetWidth - el.stage.clientWidth;
-      const overH = el.output.offsetHeight - el.stage.clientHeight;
-      if (overW > 0 || overH > 0) {
+      if (el.output.offsetWidth > el.stage.clientWidth || el.output.offsetHeight > el.stage.clientHeight) {
         const scale = Math.min(
           el.stage.clientWidth / Math.max(1, el.output.offsetWidth),
           el.stage.clientHeight / Math.max(1, el.output.offsetHeight)
         );
-        fs = clamp(Math.floor(fs * scale * 9.9) / 10, 1, 40);
+        fs = clamp(Math.floor(fs * scale * 9.9) / 10, 1, 44);
         el.output.style.fontSize = fs + "px";
       }
 
@@ -383,23 +701,36 @@
       el.output.style.fontSize = fs + "px";
       $("val-zoom").textContent = fs + "px";
     }
+    const pannable =
+      !comparing &&
+      !peeking &&
+      (el.stage.scrollWidth > el.stage.clientWidth + 2 || el.stage.scrollHeight > el.stage.clientHeight + 2);
+    el.stage.classList.toggle("is-pannable", pannable);
+  }
+
+  function stepZoom(delta) {
+    if (!lastResult) return;
+    const current = settings.fit ? parseFloat(el.output.style.fontSize) || 8 : settings.zoom;
+    const next = clamp(Math.round((current + delta) * 2) / 2, 2, 28);
+    update({ fit: false, zoom: next }, { skipUndo: true });
   }
 
   // ------------------------------------------------------------------ loading
   function enableOutputUI(isLive) {
     el.empty.hidden = true;
     el.artWrap.hidden = false;
-    if (stopIntro) {
-      stopIntro();
-      stopIntro = null;
-    }
+    el.zoomDock.hidden = false;
+    if (stopIntro) { stopIntro(); stopIntro = null; }
     for (const b of [el.copyBtn, el.txtBtn, el.htmlBtn, el.pngBtn]) b.disabled = false;
     el.compareBtn.disabled = isLive;
+    el.rotateBtn.disabled = isLive;
+    el.flipBtn.disabled = isLive;
     el.snapBtn.hidden = !isLive;
     el.liveBadge.hidden = !isLive;
   }
 
-  function setSource(image, width, height, name, url, meta) {
+  function setSource(image, width, height, name, url, meta, opts) {
+    const o = opts || {};
     stopCamera(true);
     if (source && source.url && source.url.startsWith("blob:")) URL.revokeObjectURL(source.url);
     source = { image, width, height, name, url, meta };
@@ -411,12 +742,14 @@
     el.dropzone.classList.add("has-image");
     el.fileMeta.textContent = meta;
     el.fileMeta.title = meta;
-    if (comparing) el.compareImg.src = url;
     enableOutputUI(false);
+    syncCompareLayer();
 
-    el.output.classList.remove("is-fresh");
-    void el.output.offsetWidth;
-    el.output.classList.add("is-fresh");
+    if (!o.quiet) {
+      el.output.classList.remove("is-fresh");
+      void el.output.offsetWidth;
+      el.output.classList.add("is-fresh");
+    }
     render();
   }
 
@@ -439,10 +772,10 @@
     }
     const w = img.naturalWidth || 512;
     const h = img.naturalHeight || 512;
+    sourceTab = "image";
+    syncSourceTabs();
     setSource(
-      img,
-      w,
-      h,
+      img, w, h,
       file.name || "pasted-image",
       url,
       `${file.name || "Pasted image"} · ${w}×${h} · ${formatBytes(file.size)}`
@@ -450,22 +783,69 @@
   }
 
   function loadSample(kind) {
-    const map = {
-      planet: { fn: makePlanetSample, name: "sample-planet", label: "Sample · Ringed Planet" },
-      prism: { fn: makePrismSample, name: "sample-prism", label: "Sample · Neon Prism" },
-      sunset: { fn: makeSunsetSample, name: "sample-sunset", label: "Sample · Mountain Sunset" },
-    };
-    const item = map[kind] || map.planet;
-    const canvas = item.fn();
-    setSource(canvas, canvas.width, canvas.height, item.name, canvas.toDataURL("image/png"), `${item.label} · ${canvas.width}×${canvas.height}`);
+    const idx = SAMPLE_ORDER.indexOf(kind);
+    if (idx >= 0) sampleIdx = idx;
+    const s = Samples.makeSample(kind);
+    setSource(s.canvas, s.canvas.width, s.canvas.height, s.name, s.canvas.toDataURL("image/png"), `${s.label} · ${s.canvas.width}×${s.canvas.height}`);
+  }
+
+  function renderTextBanner(quiet) {
+    const text = el.bannerText.value;
+    const canvas = Samples.makeTextBanner(text, { style: bannerStyle, fill: bannerFill });
+    const label = `Text · ${(text.trim() || "ASCII ART").replace(/\s+/g, " ").slice(0, 20)}`;
+    setSource(canvas, canvas.width, canvas.height, "text-banner", canvas.toDataURL("image/png"), label, { quiet });
+  }
+
+  // ------------------------------------------------------------------ presets
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+    activePreset = name;
+    update(p, { keepPreset: true });
+    if (!source && !camStream) loadSample("planet");
+  }
+
+  function surpriseMe() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const charsets = ["simple", "detailed", "blocks", "braille", "dots", "slashes", "uppercase", "lowercase", "numbers", "binary01", "hex", "katakana", "boxdraw", "stars", "word"];
+    const palettes = ["color", "duotone", "matrix", "amber", "neon", "sunset", "cyber", "custom"];
+    const duos = [["#4c1d95", "#22d3ee"], ["#0c4a6e", "#67e8f9"], ["#7f1d1d", "#fde047"], ["#064e3b", "#6ee7b7"], ["#831843", "#f9a8d4"], ["#1e3a8a", "#fb7185"]];
+    const inks = ["#38bdf8", "#a78bfa", "#f472b6", "#34d399", "#fbbf24", "#fb7185"];
+    const darkBgs = ["#0b0d12", "#071a33", "#02140b", "#15071c", "#140d04"];
+
+    const charset = pick(charsets);
+    const palette = pick(palettes);
+    const duo = pick(duos);
+    const light = Math.random() < 0.14;
+    const edges = Math.random() < 0.15;
+
+    activePreset = "";
+    update({
+      charset,
+      edges,
+      palette,
+      inkColor: pick(inks),
+      duoA: duo[0],
+      duoB: duo[1],
+      bg: light ? "light" : "custom",
+      bgColor: light ? "#ffffff" : pick(darkBgs),
+      invert: light,
+      dither: Math.random() < 0.45,
+      bold: Math.random() < 0.45,
+      glow: !light && Math.random() < 0.55,
+      scanlines: !light && Math.random() < 0.3,
+      font: pick(Object.keys(Render.FONTS)),
+      brightness: 1,
+      contrast: round2(1 + Math.random() * 0.35),
+      saturation: 1.35,
+    });
+    if (!source && !camStream) loadSample(SAMPLE_ORDER[sampleIdx]);
+    toast("🎲 New style applied (Ctrl+Z to undo)");
   }
 
   // ------------------------------------------------------------------ webcam
   async function toggleCamera() {
-    if (camStream) {
-      stopCamera(false);
-      return;
-    }
+    if (camStream) { stopCamera(false); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       toast("Camera isn't supported in this browser.", true);
       return;
@@ -476,7 +856,6 @@
       toast("Camera access was denied or no webcam was found.", true);
       return;
     }
-
     setComparing(false);
     el.camVideo.srcObject = camStream;
     await el.camVideo.play();
@@ -487,12 +866,11 @@
       ? `Live camera · ${el.camVideo.videoWidth}×${el.camVideo.videoHeight}`
       : "Live camera";
     el.camBtn.classList.add("is-live");
-    el.camBtnLabel.textContent = "Stop";
+    el.camBtnLabel.textContent = "Stop camera";
     enableOutputUI(true);
 
     camCanvas = document.createElement("canvas");
     camCtx = camCanvas.getContext("2d", { willReadFrequently: true });
-
     let lastFrame = 0;
     const tick = (ts) => {
       if (!camStream) return;
@@ -510,8 +888,7 @@
         camCtx.scale(-1, 1);
         camCtx.drawImage(el.camVideo, 0, 0, cols, rows);
         camCtx.restore();
-        const pixels = camCtx.getImageData(0, 0, cols, rows).data;
-        renderPixels(pixels, cols, rows);
+        renderPixels(camCtx.getImageData(0, 0, cols, rows).data, cols, rows);
       }
       camRaf = requestAnimationFrame(tick);
     };
@@ -526,7 +903,7 @@
     el.camVideo.srcObject = null;
     el.camVideo.hidden = true;
     el.camBtn.classList.remove("is-live");
-    el.camBtnLabel.textContent = "Camera";
+    el.camBtnLabel.textContent = "Start live camera";
     el.liveBadge.hidden = true;
     el.snapBtn.hidden = true;
     if (!replacingSource) {
@@ -535,15 +912,19 @@
         el.fileMeta.textContent = source.meta;
         el.fileMeta.title = source.meta;
         el.compareBtn.disabled = false;
+        el.rotateBtn.disabled = false;
+        el.flipBtn.disabled = false;
         render();
       } else {
         el.dropzone.classList.remove("has-image");
         el.fileMeta.textContent = "PNG, JPG, GIF, WebP, BMP, SVG";
         el.artWrap.hidden = true;
+        el.zoomDock.hidden = true;
+        el.inspectorChip.hidden = true;
         el.empty.hidden = false;
         el.dims.textContent = "No image";
         el.timing.hidden = true;
-        for (const b of [el.copyBtn, el.txtBtn, el.htmlBtn, el.pngBtn, el.compareBtn]) b.disabled = true;
+        for (const b of [el.copyBtn, el.txtBtn, el.htmlBtn, el.pngBtn, el.compareBtn, el.rotateBtn, el.flipBtn]) b.disabled = true;
         if (!stopIntro) stopIntro = startIntro();
       }
     }
@@ -558,218 +939,10 @@
     g.translate(c.width, 0);
     g.scale(-1, 1);
     g.drawImage(el.camVideo, 0, 0, c.width, c.height);
+    sourceTab = "image";
+    syncSourceTabs();
     setSource(c, c.width, c.height, "webcam-snap", c.toDataURL("image/png"), `Webcam snap · ${c.width}×${c.height}`);
     toast("Captured webcam frame");
-  }
-
-  // ------------------------------------------------------------------ sample images
-  function makeRng(seed) {
-    return () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  function makePlanetSample() {
-    const W = 800, H = 600;
-    const c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const g = c.getContext("2d");
-    const rnd = makeRng(7);
-
-    const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#0b1026");
-    sky.addColorStop(1, "#1d0b33");
-    g.fillStyle = sky;
-    g.fillRect(0, 0, W, H);
-
-    const glow = (x, y, r, color) => {
-      const rg = g.createRadialGradient(x, y, 0, x, y, r);
-      rg.addColorStop(0, color);
-      rg.addColorStop(1, "rgba(0,0,0,0)");
-      g.fillStyle = rg;
-      g.fillRect(0, 0, W, H);
-    };
-    glow(650, 110, 320, "rgba(34,211,238,0.28)");
-    glow(130, 520, 340, "rgba(139,92,246,0.35)");
-
-    for (let i = 0; i < 260; i++) {
-      g.fillStyle = `rgba(255,255,255,${0.35 + rnd() * 0.65})`;
-      g.beginPath();
-      g.arc(rnd() * W, rnd() * H, 0.4 + rnd() * 1.8, 0, Math.PI * 2);
-      g.fill();
-    }
-
-    const cx = 400, cy = 310, R = 165;
-    const ring = (front) => {
-      g.save();
-      g.translate(cx, cy);
-      g.rotate(-0.32);
-      g.beginPath();
-      if (front) g.rect(-420, 0, 840, 240);
-      else g.rect(-420, -240, 840, 240);
-      g.clip();
-      const colors = ["rgba(255,220,160,0.85)", "rgba(240,165,110,0.65)", "rgba(210,120,170,0.55)", "rgba(255,230,190,0.7)", "rgba(180,110,200,0.45)"];
-      for (let k = 0; k < 5; k++) {
-        g.beginPath();
-        g.ellipse(0, 0, 245 + k * 13, 56 + k * 3.2, 0, 0, Math.PI * 2);
-        g.strokeStyle = colors[k];
-        g.lineWidth = 9;
-        g.stroke();
-      }
-      g.restore();
-    };
-
-    ring(false);
-    g.save();
-    g.beginPath();
-    g.arc(cx, cy, R, 0, Math.PI * 2);
-    g.clip();
-    const body = g.createRadialGradient(cx - 60, cy - 70, 10, cx, cy, R * 1.25);
-    body.addColorStop(0, "#ffe2a0");
-    body.addColorStop(0.35, "#f59e5b");
-    body.addColorStop(0.7, "#9d3b7a");
-    body.addColorStop(1, "#24092e");
-    g.fillStyle = body;
-    g.fillRect(cx - R, cy - R, R * 2, R * 2);
-    for (let i = 0; i < 16; i++) {
-      const y = cy - R + i * ((R * 2) / 16);
-      g.beginPath();
-      g.moveTo(cx - R, y);
-      for (let x = cx - R; x <= cx + R; x += 8) g.lineTo(x, y + Math.sin(x * 0.03 + i * 1.7) * 7);
-      for (let x = cx + R; x >= cx - R; x -= 8) g.lineTo(x, y + 9 + Math.sin(x * 0.025 + i) * 6);
-      g.closePath();
-      g.fillStyle = i % 2 ? "rgba(255,240,220,0.10)" : "rgba(70,10,60,0.16)";
-      g.fill();
-    }
-    const shade = g.createRadialGradient(cx - 70, cy - 80, R * 0.2, cx - 20, cy - 20, R * 1.15);
-    shade.addColorStop(0, "rgba(0,0,0,0)");
-    shade.addColorStop(1, "rgba(0,0,0,0.7)");
-    g.fillStyle = shade;
-    g.fillRect(cx - R, cy - R, R * 2, R * 2);
-    g.restore();
-    ring(true);
-    return c;
-  }
-
-  function makePrismSample() {
-    const W = 800, H = 600;
-    const c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const g = c.getContext("2d");
-
-    g.fillStyle = "#06070d";
-    g.fillRect(0, 0, W, H);
-
-    // Incoming white beam
-    g.save();
-    g.strokeStyle = "#ffffff";
-    g.lineWidth = 14;
-    g.shadowColor = "#ffffff";
-    g.shadowBlur = 18;
-    g.beginPath();
-    g.moveTo(0, 390);
-    g.lineTo(340, 290);
-    g.stroke();
-    g.restore();
-
-    // Rainbow spectrum fan out the right side
-    const bands = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#6366f1", "#a855f7"];
-    bands.forEach((col, i) => {
-      g.save();
-      g.fillStyle = col;
-      g.globalAlpha = 0.9;
-      g.beginPath();
-      g.moveTo(450, 278 + i * 6);
-      g.lineTo(800, 175 + i * 44);
-      g.lineTo(800, 218 + i * 44);
-      g.lineTo(445, 286 + i * 6);
-      g.closePath();
-      g.fill();
-      g.restore();
-    });
-
-    // Translucent glowing prism triangle
-    g.save();
-    const tri = new Path2D();
-    tri.moveTo(400, 105);
-    tri.lineTo(590, 445);
-    tri.lineTo(210, 445);
-    tri.closePath();
-    const fill = g.createLinearGradient(250, 140, 550, 450);
-    fill.addColorStop(0, "rgba(255,255,255,0.22)");
-    fill.addColorStop(0.5, "rgba(139,92,246,0.16)");
-    fill.addColorStop(1, "rgba(34,211,238,0.22)");
-    g.fillStyle = fill;
-    g.fill(tri);
-    g.lineWidth = 8;
-    g.strokeStyle = "#e0f2fe";
-    g.shadowColor = "#22d3ee";
-    g.shadowBlur = 24;
-    g.stroke(tri);
-    g.restore();
-    return c;
-  }
-
-  function makeSunsetSample() {
-    const W = 800, H = 600;
-    const c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const g = c.getContext("2d");
-
-    const sky = g.createLinearGradient(0, 0, 0, 390);
-    sky.addColorStop(0, "#120726");
-    sky.addColorStop(0.45, "#6d1b63");
-    sky.addColorStop(0.82, "#f97316");
-    sky.addColorStop(1, "#fde047");
-    g.fillStyle = sky;
-    g.fillRect(0, 0, W, 390);
-
-    // Retro sun with horizontal scan cuts
-    const sunGrad = g.createLinearGradient(0, 110, 0, 370);
-    sunGrad.addColorStop(0, "#fef08a");
-    sunGrad.addColorStop(0.55, "#fb923c");
-    sunGrad.addColorStop(1, "#ec4899");
-    g.save();
-    g.beginPath();
-    g.arc(400, 265, 130, 0, Math.PI * 2);
-    g.clip();
-    g.fillStyle = sunGrad;
-    g.fillRect(260, 130, 280, 270);
-    g.fillStyle = "#5b1557";
-    for (let k = 0; k < 6; k++) {
-      g.fillRect(260, 275 + k * 19, 280, 3 + k * 1.6);
-    }
-    g.restore();
-
-    // Distant & foreground mountains
-    const drawRidge = (pts, color) => {
-      g.beginPath();
-      g.moveTo(0, 390);
-      for (const [x, y] of pts) g.lineTo(x, y);
-      g.lineTo(W, 390);
-      g.closePath();
-      g.fillStyle = color;
-      g.fill();
-    };
-    drawRidge([[0, 340], [120, 250], [230, 315], [340, 270], [470, 310], [600, 235], [730, 300], [800, 270]], "#2c0d45");
-    drawRidge([[0, 375], [90, 305], [190, 350], [305, 310], [420, 365], [560, 290], [690, 355], [800, 325]], "#140624");
-
-    // Lake reflection
-    const water = g.createLinearGradient(0, 390, 0, H);
-    water.addColorStop(0, "#1c0933");
-    water.addColorStop(1, "#070412");
-    g.fillStyle = water;
-    g.fillRect(0, 390, W, H - 390);
-    for (let y = 398; y < H; y += 11) {
-      const t = (y - 390) / (H - 390);
-      const rw = (1 - t * 0.65) * 230;
-      g.fillStyle = `rgba(253, 186, 116, ${0.7 - t * 0.5})`;
-      g.fillRect(400 - rw / 2, y, rw, 5);
-    }
-    return c;
   }
 
   // ------------------------------------------------------------------ intro animation
@@ -782,7 +955,6 @@
       const m = Math.hypot(v[0], v[1], v[2]);
       return v.map((x) => x / m);
     })();
-
     const frame = (t) => {
       const lines = [];
       for (let y = 0; y < H; y++) {
@@ -791,10 +963,7 @@
         for (let x = 0; x < W; x++) {
           const nx = (x + 0.5 - W / 2) / (W / 2);
           const r2 = nx * nx + ny * ny;
-          if (r2 > 1) {
-            line += " ";
-            continue;
-          }
+          if (r2 > 1) { line += " "; continue; }
           const nz = Math.sqrt(1 - r2);
           const diffuse = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
           const lon = Math.atan2(nx, nz) + t;
@@ -807,19 +976,13 @@
       }
       el.introArt.textContent = lines.join("\n");
     };
-
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       frame(0.6);
       return () => {};
     }
     let raf = 0, last = 0, t = 0;
     const loop = (ts) => {
-      if (ts - last > 45) {
-        last = ts;
-        t += 0.035;
-        frame(t);
-      }
+      if (ts - last > 45) { last = ts; t += 0.035; frame(t); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -828,11 +991,10 @@
 
   // ------------------------------------------------------------------ exports
   let copyFeedbackTimer = 0;
-  async function copyText() {
-    if (!lastResult) return;
-    const text = Render.toText(lastResult);
+  async function writeClipboard(text) {
     try {
       await navigator.clipboard.writeText(text);
+      return true;
     } catch (_) {
       const ta = document.createElement("textarea");
       ta.value = text;
@@ -842,10 +1004,15 @@
       ta.select();
       const ok = document.execCommand("copy");
       ta.remove();
-      if (!ok) {
-        toast("Copy failed. Try the TXT download instead.", true);
-        return;
-      }
+      return ok;
+    }
+  }
+
+  async function copyText() {
+    if (!lastResult) return;
+    if (!(await writeClipboard(Render.toText(lastResult)))) {
+      toast("Copy failed. Try the TXT download instead.", true);
+      return;
     }
     el.copyBtn.classList.add("is-copied");
     el.copyBtn.querySelector(".icon-copy").hidden = true;
@@ -869,13 +1036,16 @@
 
   function downloadHtml() {
     if (!lastResult) return;
-    const theme = THEMES[settings.bg];
     const html = Render.toHTMLDocument(lastResult, {
       title: baseName(),
-      bg: theme.bg,
-      fg: theme.fg,
+      bg: resolvedBgHex(),
+      fg: resolvedFgHex(),
+      inkColor: settings.inkColor,
+      fontKey: settings.font,
+      bold: settings.bold,
       palette: settings.palette,
-      mode: settings.bg,
+      glow: settings.glow,
+      scanlines: settings.scanlines,
     });
     download(new Blob([html], { type: "text/html;charset=utf-8" }), baseName() + ".html");
     toast("Downloaded " + baseName() + ".html");
@@ -883,21 +1053,21 @@
 
   function downloadPng() {
     if (!lastResult) return;
-    const theme = THEMES[settings.bg];
     const canvas = Render.toCanvas(lastResult, {
-      fontFamily: Render.MONO_STACK,
-      fontSize: 14,
+      fontKey: settings.font,
+      fontSize: 16,
+      bold: settings.bold,
       charRatio,
-      bg: theme.bg,
-      fg: theme.fg,
+      bg: resolvedBgHex(),
+      transparentBg: settings.transparentBg,
+      fg: resolvedFgHex(),
+      inkColor: settings.inkColor,
       palette: settings.palette,
-      mode: settings.bg,
+      glow: settings.glow,
+      scanlines: settings.scanlines,
     });
     canvas.toBlob((blob) => {
-      if (!blob) {
-        toast("Couldn't create the PNG.", true);
-        return;
-      }
+      if (!blob) { toast("Couldn't create the PNG.", true); return; }
       download(blob, baseName() + ".png");
       toast("Downloaded " + baseName() + ".png");
     }, "image/png");
@@ -907,13 +1077,14 @@
   function bindRadioGroup(group, selector, onPick) {
     group.addEventListener("click", (e) => {
       const btn = e.target.closest(selector);
-      if (btn) onPick(btn);
+      if (btn && !btn.hidden) onPick(btn);
     });
     group.addEventListener("keydown", (e) => {
       const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"];
       if (!keys.includes(e.key)) return;
       e.preventDefault();
-      const items = Array.from(group.querySelectorAll(selector));
+      const items = Array.from(group.querySelectorAll(selector)).filter((x) => !x.hidden);
+      if (!items.length) return;
       const i = items.indexOf(document.activeElement);
       const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
       const next = items[(i + dir + items.length) % items.length];
@@ -928,27 +1099,80 @@
     $(outputId).addEventListener("dblclick", reset);
   }
 
+  function bindHexInput(inputEl, key, extra) {
+    inputEl.addEventListener("input", () => {
+      const v = inputEl.value.trim();
+      const normalized = v.startsWith("#") ? v : "#" + v;
+      if (/^#[0-9a-fA-F]{6}$/.test(normalized)) {
+        inputEl.classList.remove("is-invalid");
+        const hex = normalized.toLowerCase();
+        update(Object.assign({ [key]: hex }, extra ? extra(hex) : null), { coalesce: true });
+      } else {
+        inputEl.classList.add("is-invalid");
+      }
+    });
+  }
+
+  function openTextTab() {
+    sourceTab = "text";
+    syncSourceTabs();
+    if (!source) {
+      update({ palette: "color", width: 110, contrast: 1.1 }, { skipUndo: true });
+    }
+    renderTextBanner(false);
+    el.bannerText.focus();
+  }
+
   function bindEvents() {
-    // File input / dropzone
+    // Source tabs
+    el.sourceTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const next = btn.dataset.srcTab;
+      if (next === "text") { openTextTab(); return; }
+      sourceTab = next;
+      syncSourceTabs();
+      if (next === "camera" && !camStream) toggleCamera();
+    });
+
+    // File input / dropzone / transforms
     el.fileInput.addEventListener("change", () => {
       loadFile(el.fileInput.files[0]);
       el.fileInput.value = "";
     });
     el.dropzone.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        el.fileInput.click();
-      }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.fileInput.click(); }
     });
     el.chooseBtn.addEventListener("click", () => el.fileInput.click());
     el.sampleBtn2.addEventListener("click", () => loadSample("planet"));
+    el.textBtn2.addEventListener("click", openTextTab);
+    el.camBtn2.addEventListener("click", () => {
+      sourceTab = "camera";
+      syncSourceTabs();
+      toggleCamera();
+    });
+    el.rotateBtn.addEventListener("click", () => transformSource("rotate"));
+    el.flipBtn.addEventListener("click", () => transformSource("flip"));
+
     for (const pill of document.querySelectorAll("[data-sample]")) {
       pill.addEventListener("click", () => loadSample(pill.dataset.sample));
     }
 
+    // Text banner controls
+    el.bannerText.addEventListener("input", () => renderTextBanner(true));
+    bindRadioGroup(el.bannerStyleGroup, ".pill", (btn) => {
+      bannerStyle = btn.dataset.bstyle;
+      for (const b of el.bannerStyleGroup.querySelectorAll(".pill")) b.setAttribute("aria-checked", String(b === btn));
+      renderTextBanner(true);
+    });
+    bindRadioGroup(el.bannerFillGroup, ".pill", (btn) => {
+      bannerFill = btn.dataset.bfill;
+      for (const b of el.bannerFillGroup.querySelectorAll(".pill")) b.setAttribute("aria-checked", String(b === btn));
+      renderTextBanner(true);
+    });
+
     // Webcam
     el.camBtn.addEventListener("click", toggleCamera);
-    el.camBtn2.addEventListener("click", toggleCamera);
     el.snapBtn.addEventListener("click", snapCamera);
     window.addEventListener("pagehide", () => stopCamera(true));
 
@@ -962,9 +1186,7 @@
       el.dropOverlay.classList.add("is-active");
       el.dropzone.classList.add("is-over");
     });
-    window.addEventListener("dragover", (e) => {
-      if (hasFiles(e)) e.preventDefault();
-    });
+    window.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
     window.addEventListener("dragleave", () => {
       dragDepth = Math.max(0, dragDepth - 1);
       if (!dragDepth) {
@@ -981,46 +1203,88 @@
       loadFile(e.dataTransfer.files[0]);
     });
 
-    // Paste an image from the clipboard
+    // Clipboard paste
     window.addEventListener("paste", (e) => {
-      if (e.target === el.customChars) return;
+      if (isTypingTarget(e.target)) return;
       const item = Array.from((e.clipboardData && e.clipboardData.items) || []).find((i) => i.type.startsWith("image/"));
-      if (item) {
-        e.preventDefault();
-        loadFile(item.getAsFile());
-      }
+      if (item) { e.preventDefault(); loadFile(item.getAsFile()); }
     });
 
-    // Charset & custom ramp
+    // Charset tabs & chips
+    el.charsetTabs.addEventListener("click", (e) => {
+      const tab = e.target.closest("button");
+      if (!tab) return;
+      activeCat = tab.dataset.cat;
+      syncUI();
+    });
     bindRadioGroup(el.charsetGroup, ".chip", (chip) => {
-      update({ charset: chip.dataset.charset });
+      update({ charset: chip.dataset.charset, edges: false });
       if (chip.dataset.charset === "custom") el.customChars.focus();
+      if (chip.dataset.charset === "word") el.wordInput.focus();
     });
-    el.customChars.addEventListener("input", () => update({ custom: el.customChars.value }));
+    el.wordInput.addEventListener("input", () => update({ word: el.wordInput.value }, { coalesce: true }));
+    for (const pill of document.querySelectorAll("[data-word]")) {
+      pill.addEventListener("click", () => update({ word: pill.dataset.word }));
+    }
+    el.customChars.addEventListener("input", () => update({ custom: el.customChars.value }, { coalesce: true }));
     el.reverseCustomBtn.addEventListener("click", () => {
-      const reversed = Array.from(settings.custom || "").reverse().join("");
-      update({ custom: reversed });
+      update({ custom: Array.from(settings.custom || "").reverse().join("") });
     });
 
-    // Palette
-    bindRadioGroup(el.paletteGroup, ".pal-btn", (btn) => {
-      update({ palette: btn.dataset.palette });
-    });
+    // Palettes & color pickers
+    bindRadioGroup(el.paletteGroup, ".pal-btn", (btn) => update({ palette: btn.dataset.palette }));
+    el.inkColor.addEventListener("input", () => update({ inkColor: el.inkColor.value }, { coalesce: true }));
+    bindHexInput(el.inkHex, "inkColor");
+    for (const s of document.querySelectorAll("[data-ink]")) {
+      s.addEventListener("click", () => update({ inkColor: s.dataset.ink }));
+    }
+    el.duoA.addEventListener("input", () => update({ duoA: el.duoA.value }, { coalesce: true }));
+    el.duoB.addEventListener("input", () => update({ duoB: el.duoB.value }, { coalesce: true }));
+    el.swapDuoBtn.addEventListener("click", () => update({ duoA: settings.duoB, duoB: settings.duoA }));
+    for (const pill of document.querySelectorAll("[data-duo]")) {
+      pill.addEventListener("click", () => {
+        const [a, b] = pill.dataset.duo.split(",");
+        update({ duoA: a, duoB: b });
+      });
+    }
 
-    // Toggles
+    // Background & custom color
+    bindRadioGroup(el.bgGroup, "button", (btn) => {
+      const bg = btn.dataset.bg;
+      if (bg === settings.bg) return;
+      const nextHex = bg === "custom" ? settings.bgColor : BG_PRESETS[bg];
+      update({ bg, invert: Render.isLightHex(nextHex) });
+    });
+    el.bgColor.addEventListener("input", () => {
+      update({ bgColor: el.bgColor.value, invert: Render.isLightHex(el.bgColor.value) }, { coalesce: true });
+    });
+    bindHexInput(el.bgHex, "bgColor", (hex) => ({ invert: Render.isLightHex(hex) }));
+    for (const s of document.querySelectorAll("[data-bgc]")) {
+      s.addEventListener("click", () => {
+        update({ bgColor: s.dataset.bgc, invert: Render.isLightHex(s.dataset.bgc) });
+      });
+    }
+
+    // Toggles & font
+    el.edges.addEventListener("change", () => update({ edges: el.edges.checked }));
     el.invert.addEventListener("change", () => update({ invert: el.invert.checked }));
     el.dither.addEventListener("change", () => update({ dither: el.dither.checked }));
+    el.transparent.addEventListener("change", () => update({ transparentBg: el.transparent.checked }));
+    el.font.addEventListener("change", () => update({ font: el.font.value }));
+    el.bold.addEventListener("change", () => update({ bold: el.bold.checked }));
+    el.glow.addEventListener("change", () => update({ glow: el.glow.checked }));
+    el.scanlines.addEventListener("change", () => update({ scanlines: el.scanlines.checked }));
     el.fit.addEventListener("change", () => {
       update({ fit: el.fit.checked, zoom: el.fit.checked ? settings.zoom : parseFloat(el.zoom.value) });
     });
 
-    // Sliders + double-click to reset
-    el.width.addEventListener("input", () => update({ width: parseInt(el.width.value, 10) }));
-    el.brightness.addEventListener("input", () => update({ brightness: parseFloat(el.brightness.value) }));
-    el.contrast.addEventListener("input", () => update({ contrast: parseFloat(el.contrast.value) }));
-    el.saturation.addEventListener("input", () => update({ saturation: parseFloat(el.saturation.value) }));
-    el.aspect.addEventListener("input", () => update({ aspect: parseFloat(el.aspect.value) }));
-    el.zoom.addEventListener("input", () => update({ fit: false, zoom: parseFloat(el.zoom.value) }));
+    // Sliders
+    el.width.addEventListener("input", () => update({ width: parseInt(el.width.value, 10) }, { coalesce: true }));
+    el.brightness.addEventListener("input", () => update({ brightness: parseFloat(el.brightness.value) }, { coalesce: true }));
+    el.contrast.addEventListener("input", () => update({ contrast: parseFloat(el.contrast.value) }, { coalesce: true }));
+    el.saturation.addEventListener("input", () => update({ saturation: parseFloat(el.saturation.value) }, { coalesce: true }));
+    el.aspect.addEventListener("input", () => update({ aspect: parseFloat(el.aspect.value) }, { coalesce: true }));
+    el.zoom.addEventListener("input", () => update({ fit: false, zoom: parseFloat(el.zoom.value) }, { skipUndo: true }));
 
     bindResettable(el.width, "val-width", { width: DEFAULTS.width });
     bindResettable(el.brightness, "val-brightness", { brightness: DEFAULTS.brightness });
@@ -1028,28 +1292,37 @@
     bindResettable(el.saturation, "val-saturation", { saturation: DEFAULTS.saturation });
     bindResettable(el.aspect, "val-aspect", { aspect: null });
 
-    // Background - light paper usually wants inverted brightness
-    bindRadioGroup(el.bgGroup, "button", (btn) => {
-      const bg = btn.dataset.bg;
-      if (bg !== settings.bg) update({ bg, invert: bg === "light" });
-    });
-
+    // Undo & Reset
+    el.undoBtn.addEventListener("click", undo);
     el.resetBtn.addEventListener("click", () => {
+      pushUndo(false);
       settings = Object.assign({}, DEFAULTS);
+      activeCat = "classic";
+      activePreset = "";
+      charRatio = measureCharRatio();
+      pixelCache = null;
       saveSettings();
       syncUI();
       scheduleRender();
       toast("Settings reset");
     });
 
+    // Presets & Surprise
+    el.shuffleBtn.addEventListener("click", surpriseMe);
+    el.presetsBar.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-preset]");
+      if (chip) applyPreset(chip.dataset.preset);
+    });
+
     // Compare split curtain
     el.compareBtn.addEventListener("click", () => setComparing(!comparing));
     const updateSplitFromEvent = (e) => {
+      if (peeking) return;
       const rect = el.compareLayer.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      setSplit(((e.clientX - rect.left) / rect.width) * 100);
+      if (rect.width > 0) setSplit(((e.clientX - rect.left) / rect.width) * 100);
     };
     el.compareLayer.addEventListener("pointerdown", (e) => {
+      if (peeking) return;
       el.compareLayer.setPointerCapture(e.pointerId);
       updateSplitFromEvent(e);
     });
@@ -1061,13 +1334,128 @@
       if (e.key === "ArrowRight") { e.preventDefault(); setSplit(splitPct + 4); }
     });
 
+    // Stage interactive hover inspector (cell coordinates, glyph, hex color)
+    el.output.addEventListener("pointermove", (e) => {
+      if (!lastResult || comparing || peeking || panning) {
+        el.inspectorChip.hidden = true;
+        return;
+      }
+      const rect = el.output.getBoundingClientRect();
+      const pad = 16;
+      const innerW = rect.width - pad * 2;
+      const innerH = rect.height - pad * 2;
+      const rx = (e.clientX - rect.left - pad) / innerW;
+      const ry = (e.clientY - rect.top - pad) / innerH;
+      if (rx < 0 || rx >= 1 || ry < 0 || ry >= 1) {
+        el.inspectorChip.hidden = true;
+        return;
+      }
+      const col = clamp(Math.floor(rx * lastResult.width), 0, lastResult.width - 1);
+      const row = clamp(Math.floor(ry * lastResult.height), 0, lastResult.height - 1);
+      const idx = row * lastResult.width + col;
+      const ch = lastResult.ramp[lastResult.indices[idx]];
+      const rgb = lastResult.colors || lastResult.sourceRgb;
+      const j = idx * 3;
+      const hex = rgbToHex(rgb[j], rgb[j + 1], rgb[j + 2]);
+      lastHoveredHex = hex;
+      el.inspSwatch.style.background = hex;
+      el.inspText.textContent = `${hex.toUpperCase()} · (${col},${row}) · ${ch === " " ? "SPC" : "'" + ch + "'"}`;
+      el.inspectorChip.hidden = false;
+    });
+    el.output.addEventListener("pointerleave", (e) => {
+      if (e.relatedTarget && el.inspectorChip.contains(e.relatedTarget)) return;
+      el.inspectorChip.hidden = true;
+    });
+    el.stageShell.addEventListener("pointerleave", () => { el.inspectorChip.hidden = true; });
+    el.inspectorChip.addEventListener("click", async () => {
+      if (!lastHoveredHex) return;
+      if (await writeClipboard(lastHoveredHex.toUpperCase())) toast("Copied color " + lastHoveredHex.toUpperCase());
+    });
+
+    // Stage Ctrl+Wheel zoom & click-drag pan
+    el.stage.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey || !lastResult) return;
+      e.preventDefault();
+      stepZoom(e.deltaY < 0 ? 1 : -1);
+    }, { passive: false });
+
+    let panning = false, panX = 0, panY = 0, startSL = 0, startST = 0;
+    el.stage.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || comparing || peeking || !el.stage.classList.contains("is-pannable")) return;
+      if (e.target.closest("button")) return;
+      panning = true;
+      panX = e.clientX; panY = e.clientY;
+      startSL = el.stage.scrollLeft; startST = el.stage.scrollTop;
+      el.stage.classList.add("is-panning");
+      el.stage.setPointerCapture(e.pointerId);
+    });
+    el.stage.addEventListener("pointermove", (e) => {
+      if (!panning) return;
+      el.stage.scrollLeft = startSL - (e.clientX - panX);
+      el.stage.scrollTop = startST - (e.clientY - panY);
+    });
+    const endPan = () => {
+      if (!panning) return;
+      panning = false;
+      el.stage.classList.remove("is-panning");
+    };
+    el.stage.addEventListener("pointerup", endPan);
+    el.stage.addEventListener("pointercancel", endPan);
+
+    // Floating zoom & fullscreen dock
+    el.zoomOutBtn.addEventListener("click", () => stepZoom(-1.5));
+    el.zoomInBtn.addEventListener("click", () => stepZoom(1.5));
+    el.zoomFitBtn.addEventListener("click", () => update({ fit: true }, { skipUndo: true }));
+    el.fullscreenBtn.addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (el.stageShell.requestFullscreen) el.stageShell.requestFullscreen().catch(() => {});
+    });
+
+    // Shortcuts modal
+    const setModal = (open) => { el.shortcutsModal.hidden = !open; };
+    el.shortcutsBtn.addEventListener("click", () => setModal(true));
+    el.shortcutsClose.addEventListener("click", () => setModal(false));
+    el.shortcutsModal.addEventListener("click", (e) => { if (e.target === el.shortcutsModal) setModal(false); });
+
+    // Global keyboard shortcuts
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el.shortcutsModal.hidden) { setModal(false); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !isTypingTarget(e.target)) {
+        e.preventDefault();
+        undo();
+        return;
+      }
+      if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "?" || (e.shiftKey && e.key === "/")) { setModal(el.shortcutsModal.hidden); return; }
+      if (e.code === "Space" && source && !camStream) {
+        e.preventDefault();
+        if (!peeking) { peeking = true; syncCompareLayer(); }
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (k === "c" && source && !camStream) setComparing(!comparing);
+      else if (k === "s") surpriseMe();
+      else if (k === "i") update({ invert: !settings.invert });
+      else if (k === "g") {
+        sampleIdx = (sampleIdx + 1) % SAMPLE_ORDER.length;
+        sourceTab = "image";
+        syncSourceTabs();
+        loadSample(SAMPLE_ORDER[sampleIdx]);
+      } else if (k === "f" && lastResult) el.fullscreenBtn.click();
+      else if (k === "+" || k === "=") stepZoom(1.5);
+      else if (k === "-") stepZoom(-1.5);
+      else if (k === "0" && lastResult) update({ fit: true }, { skipUndo: true });
+    });
+    const stopPeek = () => { if (peeking) { peeking = false; syncCompareLayer(); } };
+    window.addEventListener("keyup", (e) => { if (e.code === "Space") stopPeek(); });
+    window.addEventListener("blur", stopPeek);
+
     // Export
     el.copyBtn.addEventListener("click", copyText);
     el.txtBtn.addEventListener("click", downloadTxt);
     el.htmlBtn.addEventListener("click", downloadHtml);
     el.pngBtn.addEventListener("click", downloadPng);
 
-    // Keep the preview fitted as the layout changes
     if ("ResizeObserver" in window) new ResizeObserver(() => fitOutput()).observe(el.stage);
     else window.addEventListener("resize", fitOutput);
   }
@@ -1075,11 +1463,11 @@
   // ------------------------------------------------------------------ init
   function init() {
     charRatio = measureCharRatio();
+    syncSourceTabs();
     syncUI();
     bindEvents();
     stopIntro = startIntro();
 
-    // Web fonts change glyph width; re-measure once they're ready.
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         const r = measureCharRatio();

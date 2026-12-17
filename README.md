@@ -11,12 +11,15 @@ Turn any image (PNG, JPG, GIF, WebP, BMP, SVG) or live webcam feed into crisp AS
 Everything runs **100% locally in your browser** — your images never leave your device, and hosting is completely free on GitHub Pages, Netlify, Vercel, or Cloudflare Pages.
 
 ### Features
-- **Multiple input methods:** drag & drop anywhere, click to browse, paste from clipboard (`Ctrl+V`), built-in sample gallery (*Planet*, *Prism*, *Sunset*), or **Live Webcam** mode with frame snapshot.
-- **Character sets:** `Simple`, `Detailed` (70-level Paul Bourke ramp), `Blocks` (` ░▒▓█`), `Braille` (` ⡀⡄⡆⡇⣇⣧⣷⣿`), `Binary`, or a **Custom** ramp with one-click reverse.
-- **Palettes:** `Mono`, `True Color` (original RGB + Saturation slider), `Matrix` (phosphor green), `Amber` (retro CRT), and `Neon` (violet-cyan gradient).
-- **Controls:** Width (`20–300` cols), Brightness, Contrast, Character aspect ratio, Floyd-Steinberg Dithering, Invert, Dark/Light stage, Fit-to-screen, and manual Font size (double-click any slider to reset).
-- **Before / After Compare:** interactive split curtain to compare the original image against the ASCII output.
-- **Exports:** One-click **Copy**, plus download as **`.txt`**, standalone **`.html`**, or high-res **`.png`**.
+- **Multiple input methods:** drag & drop anywhere, click to browse, paste from clipboard (`Ctrl+V`), **5 built-in samples** (*Planet*, *Prism*, *Sunset*, *Wave*, *Cat*), **Text Art Banner Creator** (type any word/name/letter in Bold, Serif, Mono, or Outline), and **Live Webcam** mode with frame snapshot — plus **Rotate 90°** and **Flip** controls.
+- **17+ ASCII, Alphabet & Creative Variants** (organized into *Classic*, *Alphabets*, and *Creative* tabs):
+  - *Classic:* `Simple`, `Detailed` (70-level), `Blocks`, `Braille`, `Dots`, `Hatch`, `Minimal`, `Solid`
+  - *Alphabets:* `ABC Upper`, `abc Lower`, `Numbers`, `Binary 01`, `Hex 0–F`, `Katakana`
+  - *Creative:* `Box Draw`, `Stars`, `Morse`, **Word Fill** (repeat your own name/phrase across the image, shaded by brightness), **Custom Ramp** (with one-click reverse), plus **Sketch / Outline** (directional Sobel edge detection).
+- **Rich Color & Background Controls:** `Mono`, `Original` (true RGB + Saturation), **Custom Ink Color** (picker, hex input & swatches), **Duotone** (shadow + highlight color pickers, swap & presets), `Matrix`, `Amber`, `Neon`, `Sunset`, and `Cyber`. Choose `Dark`, `Light`, or **Custom** canvas background color, plus **Transparent PNG** export.
+- **Typography & FX:** 5 monospace fonts (*JetBrains Mono*, *Space Mono*, *IBM Plex Mono*, *Courier Prime*, *VT323*), **Bold ink**, **Phosphor glow**, and **CRT scanlines** (all preserved in HTML and PNG exports).
+- **Interactive Stage & Magic Presets:** 10 one-click style presets + **Surprise me** randomizer with **Undo** (`Ctrl+Z`), draggable **Before / After Compare** curtain (and hold `Space` to peek original), `Ctrl+Scroll` zoom, click-and-drag pan, floating zoom & fullscreen dock, live hover cell inspector (click to copy hex), and `?` keyboard shortcuts modal.
+- **Exports:** One-click **Copy** (with checkmark confirmation), plus download as **`.txt`**, standalone **`.html`**, or crisp **`.png`** (with optional transparent background).
 
 ### Run the Web App locally
 Open `web/index.html` directly, or serve it with Python:
@@ -84,9 +87,10 @@ open("photo.html", "w", encoding="utf-8").write(to_html(art))
 web/
   index.html          ASCII ART web app
   css/styles.css      Dark/light studio styling
-  js/converter.js     Pure-JS image -> ASCII engine
-  js/render.js        Preview, HTML & PNG renderers
-  js/app.js           UI controller, samples, compare & webcam
+  js/converter.js     Pure-JS image -> ASCII, alphabet, word & edge engine
+  js/render.js        Preview, HTML & PNG renderers (custom colors, FX, fonts)
+  js/samples.js       Procedural sample gallery & text banner generator
+  js/app.js           Interactive studio controller, presets, compare & webcam
   assets/favicon.svg  App icon
 src/img2ascii/        Python package & CLI
 tests/                Python (pytest) + JS (node --test) suites
