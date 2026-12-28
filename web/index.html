@@ -2,510 +2,686 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ASCII ART · Interactive Image, Alphabet &amp; Text ASCII Studio</title>
-  <meta name="description" content="Free online interactive ASCII art studio. Convert images, text banners, or live webcam feeds into ASCII, alphabets, numbers, Katakana, Braille, sketches, and word art with custom colors, duotones, CRT FX, and TXT/HTML/PNG exports.">
-  <meta name="theme-color" content="#07080c">
-  <meta property="og:title" content="ASCII ART · Interactive ASCII Art Studio">
-  <meta property="og:description" content="Turn any image, word, or webcam feed into ASCII & alphabet art with custom colors and effects — 100% in your browser.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ASCII.CORE · Architectural Image &amp; Text ASCII Studio</title>
+  <meta name="description" content="Precision browser-native ASCII art studio. Convert images, curated reference photography, typography banners, or live camera feeds into ASCII, Braille, Katakana, and sketches locally.">
+  <meta name="theme-color" content="#060708">
+  <meta property="og:title" content="ASCII.CORE · Architectural ASCII Studio">
+  <meta property="og:description" content="Turn any image, reference sample, or live camera feed into precision ASCII art — 100% locally in your browser.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&family=VT323&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Mono:wght@400;700&family=VT323&display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <div class="bg-decor" aria-hidden="true"></div>
+  <!-- Screen-reader live status announcements -->
+  <div class="sr-only" id="sr-announcer" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- ============ Header ============ -->
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="ASCII ART home">
-      <img class="brand-mark" src="assets/favicon.svg" alt="" width="32" height="32">
-      <span class="brand-name">ASCII<span class="grad-text">ART</span></span>
-      <span class="brand-tag">Interactive ASCII &amp; Alphabet Studio</span>
-    </a>
-    <nav class="topnav">
-      <span class="privacy-pill" title="All processing happens locally in your browser">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        100% private
-      </span>
-      <button type="button" class="btn btn-ghost btn-icon-sm" id="shortcuts-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-      <a class="btn btn-ghost" href="https://github.com/Soham-Ghosal/Image-to-ASCII-Converter" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
-        <span class="hide-sm">GitHub</span>
-      </a>
-    </nav>
-  </header>
+  <div class="studio-shell">
+    <!-- ============ Top Minimal Studio Header ============ -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="./" aria-label="ASCII.CORE home">
+          <span class="brand-glyph" aria-hidden="true">
+            <img src="assets/favicon.svg" alt="" width="24" height="24">
+          </span>
+          <span class="brand-wordmark">ASCII<span class="brand-dot">.</span><span class="brand-accent">CORE</span></span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <div class="engine-status" id="engine-status" data-state="ready" role="status" aria-live="polite" title="100% client-side engine — images never leave your device">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text" id="engine-status-text">READY</span>
+          <span class="status-meta hide-sm">LOCAL ENGINE</span>
+        </div>
+      </div>
 
-  <!-- ============ Main ============ -->
-  <main class="layout">
-    <!-- ---------- Controls ---------- -->
-    <aside class="controls" aria-label="Settings">
-      <!-- 1. Source -->
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">Source</h2>
-          <div class="mini-actions">
-            <button type="button" class="btn btn-ghost btn-xs" id="rotate-btn" disabled title="Rotate 90° clockwise" aria-label="Rotate image 90 degrees">↻</button>
-            <button type="button" class="btn btn-ghost btn-xs" id="flip-btn" disabled title="Flip horizontally" aria-label="Flip image horizontally">⇄</button>
-          </div>
-        </div>
-
-        <div class="segmented segmented-3" role="tablist" aria-label="Source mode" id="source-tabs">
-          <button type="button" role="tab" data-src-tab="image" aria-selected="true">Image</button>
-          <button type="button" role="tab" data-src-tab="text" aria-selected="false">Text Art</button>
-          <button type="button" role="tab" data-src-tab="camera" aria-selected="false">Camera</button>
-        </div>
-
-        <!-- Image / Camera dropzone -->
-        <div id="pane-image">
-          <label class="dropzone" id="dropzone" tabindex="0">
-            <input type="file" id="file-input" accept="image/*" hidden>
-            <img id="thumb" alt="Selected image preview" hidden>
-            <video id="cam-video" playsinline muted hidden></video>
-            <span class="dz-empty">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <strong>Drop an image here</strong>
-              <span>or click to browse · paste with Ctrl+V</span>
-            </span>
-            <span class="dz-change">Change image</span>
-          </label>
-          <div class="file-row">
-            <span id="file-meta" class="muted truncate">PNG, JPG, GIF, WebP, BMP, SVG</span>
-          </div>
-          <div class="sample-bar" id="sample-bar" aria-label="Try a sample image">
-            <span class="sample-label">Samples</span>
-            <div class="sample-pills">
-              <button type="button" class="pill" data-sample="planet">Planet</button>
-              <button type="button" class="pill" data-sample="prism">Prism</button>
-              <button type="button" class="pill" data-sample="sunset">Sunset</button>
-              <button type="button" class="pill" data-sample="wave">Wave</button>
-              <button type="button" class="pill" data-sample="cat">Cat</button>
-            </div>
-          </div>
-          <div class="cam-controls" id="cam-controls" hidden>
-            <button type="button" class="btn btn-soft btn-block" id="cam-btn">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7l-7 5 7 5V7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-              <span id="cam-btn-label">Start live camera</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Text Banner Creator -->
-        <div id="pane-text" class="text-pane" hidden>
-          <textarea class="text-area" id="banner-text" rows="2" maxlength="100" placeholder="Type a word, name, or letter…" aria-label="Text to convert into ASCII art">ASCII&#10;ART</textarea>
-          <div class="inline-row">
-            <span class="row-label">Style</span>
-            <div class="pill-group" role="radiogroup" aria-label="Banner text style" id="banner-style-group">
-              <button type="button" class="pill" role="radio" data-bstyle="bold" aria-checked="true">Bold</button>
-              <button type="button" class="pill" role="radio" data-bstyle="serif">Serif</button>
-              <button type="button" class="pill" role="radio" data-bstyle="mono">Mono</button>
-              <button type="button" class="pill" role="radio" data-bstyle="outline">Outline</button>
-            </div>
-          </div>
-          <div class="inline-row">
-            <span class="row-label">Fill</span>
-            <div class="pill-group" role="radiogroup" aria-label="Banner text fill" id="banner-fill-group">
-              <button type="button" class="pill" role="radio" data-bfill="gradient" aria-checked="true">Neon</button>
-              <button type="button" class="pill" role="radio" data-bfill="fire">Fire</button>
-              <button type="button" class="pill" role="radio" data-bfill="rainbow">Rainbow</button>
-              <button type="button" class="pill" role="radio" data-bfill="white">White</button>
-            </div>
-          </div>
-          <p class="hint">Turns your text into an image — combine with any alphabet, charset, or color below.</p>
-        </div>
-      </section>
-
-      <!-- 2. Characters & Alphabets -->
-      <section class="card">
-        <h2 class="card-title">Characters &amp; Alphabets</h2>
-        <div class="segmented segmented-3" role="tablist" aria-label="Character category" id="charset-tabs">
-          <button type="button" role="tab" data-cat="classic" aria-selected="true">Classic</button>
-          <button type="button" role="tab" data-cat="alphabets" aria-selected="false">Alphabets</button>
-          <button type="button" role="tab" data-cat="creative" aria-selected="false">Creative</button>
-        </div>
-
-        <div class="chips" role="radiogroup" aria-label="Character set" id="charset-group">
-          <!-- Classic -->
-          <button type="button" class="chip" role="radio" data-cat="classic" data-charset="simple"><b>Simple</b><code> .:-=+*#%@</code></button>
-          <button type="button" class="chip" role="radio" data-cat="classic" data-charset="detailed"><b>Detailed</b><code>.'`^",:;Il!i&gt;&lt;~+</code></button>
-          <button type="button" class="chip" role="radio" data-cat="classic" data-charset="blocks"><b>Blocks</b><code> ░▒▓█</code></button>
-          <button type="button" class="chip" role="radio" data-cat="classic" data-charset="braille"><b>Braille</b><code> ⡀⡄⡆⡇⣇⣧⣷⣿</code></button>
-          <button type="button" class="chip" role="radio" data-cat="classic" data-charset="dots"><b>Dots</b><code> .·•oO0@</code></button>
-          <button type="button" class="chip" role="radio" data-cat="classic" data-charset="slashes"><b>Hatch</b><code> .:/|\X#</code></button>
-          <button type="button" class="chip" role="radio" data-cat="classic" data-charset="minimal"><b>Minimal</b><code> .:;+xX$</code></button>
-          <button type="button" class="chip" role="radio" data-cat="classic" data-charset="binary"><b>Solid</b><code> #</code></button>
-          <!-- Alphabets & digits -->
-          <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="uppercase" hidden><b>ABC Upper</b><code> .ILTJCFSVYZK</code></button>
-          <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="lowercase" hidden><b>abc Lower</b><code> .ilrtcvxzsun</code></button>
-          <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="numbers" hidden><b>Numbers</b><code> .1723549608</code></button>
-          <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="binary01" hidden><b>Binary 01</b><code> 01</code></button>
-          <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="hex" hidden><b>Hex 0–F</b><code> .173254960ACF</code></button>
-          <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="katakana" hidden><b>Katakana</b><code> ･ｰｦｧｨｩｪｫｯｱｲｳ</code></button>
-          <!-- Creative -->
-          <button type="button" class="chip" role="radio" data-cat="creative" data-charset="boxdraw" hidden><b>Box Draw</b><code> ·─│┌┐└┘├┤┬┴┼╬</code></button>
-          <button type="button" class="chip" role="radio" data-cat="creative" data-charset="stars" hidden><b>Stars</b><code> .·:+*✦✧★</code></button>
-          <button type="button" class="chip" role="radio" data-cat="creative" data-charset="morse" hidden><b>Morse</b><code> .·:-=═</code></button>
-          <button type="button" class="chip" role="radio" data-cat="creative" data-charset="word" hidden><b>Word Fill</b><code>YOUR NAME HERE</code></button>
-          <!-- Always visible quick modes -->
-          <button type="button" class="chip chip-wide" role="radio" data-cat="all" data-charset="custom"><b>Custom Ramp</b><code>type your own chars</code></button>
-        </div>
-
-        <div class="custom-wrap" id="word-wrap" hidden>
-          <input type="text" class="text-input" id="word-input" maxlength="60" placeholder="Type any word or name…" spellcheck="false" autocomplete="off" aria-label="Word or phrase to fill the image">
-          <div class="sample-pills mt-6">
-            <button type="button" class="pill" data-word="ASCII">ASCII</button>
-            <button type="button" class="pill" data-word="HELLO">HELLO</button>
-            <button type="button" class="pill" data-word="LOVE">LOVE</button>
-            <button type="button" class="pill" data-word="0101">0101</button>
-          </div>
-          <p class="hint">Repeats your word across the image, shaded by brightness.</p>
-        </div>
-
-        <div class="custom-wrap" id="custom-wrap" hidden>
-          <div class="input-row">
-            <input type="text" class="text-input" id="custom-chars" spellcheck="false" autocomplete="off" aria-label="Custom characters, light to heavy">
-            <button type="button" class="btn btn-icon" id="reverse-custom-btn" title="Reverse character order" aria-label="Reverse character order">⇄</button>
-          </div>
-          <p class="hint" id="custom-hint">Order from lightest to heaviest. At least 2 characters.</p>
-        </div>
-
-        <div class="switches">
-          <label class="switch">
-            <span class="switch-text"><strong>Sketch / Outline</strong><small>Draw directional edges ( / | \ - )</small></span>
-            <input type="checkbox" id="opt-edges"><span class="track" aria-hidden="true"></span>
-          </label>
-          <label class="switch">
-            <span class="switch-text"><strong>Invert</strong><small>Swap light and dark tones</small></span>
-            <input type="checkbox" id="opt-invert"><span class="track" aria-hidden="true"></span>
-          </label>
-          <label class="switch">
-            <span class="switch-text"><strong>Dither</strong><small>Smoother shading with few chars</small></span>
-            <input type="checkbox" id="opt-dither"><span class="track" aria-hidden="true"></span>
-          </label>
-        </div>
-      </section>
-
-      <!-- 3. Colors & Background -->
-      <section class="card">
-        <h2 class="card-title">Colors &amp; Background</h2>
-        <div class="palette-grid" role="radiogroup" aria-label="Color palette" id="palette-group">
-          <button type="button" class="pal-btn" role="radio" data-palette="mono"><span class="pal-dot pal-mono"></span>Mono</button>
-          <button type="button" class="pal-btn" role="radio" data-palette="color"><span class="pal-dot pal-color"></span>Original</button>
-          <button type="button" class="pal-btn" role="radio" data-palette="custom"><span class="pal-dot pal-custom" id="pal-custom-dot"></span>Custom</button>
-          <button type="button" class="pal-btn" role="radio" data-palette="duotone"><span class="pal-dot pal-duotone" id="pal-duo-dot"></span>Duotone</button>
-          <button type="button" class="pal-btn" role="radio" data-palette="matrix"><span class="pal-dot pal-matrix"></span>Matrix</button>
-          <button type="button" class="pal-btn" role="radio" data-palette="amber"><span class="pal-dot pal-amber"></span>Amber</button>
-          <button type="button" class="pal-btn" role="radio" data-palette="neon"><span class="pal-dot pal-neon"></span>Neon</button>
-          <button type="button" class="pal-btn" role="radio" data-palette="sunset"><span class="pal-dot pal-sunset"></span>Sunset</button>
-          <button type="button" class="pal-btn" role="radio" data-palette="cyber"><span class="pal-dot pal-cyber"></span>Cyber</button>
-        </div>
-
-        <!-- Custom single ink color -->
-        <div class="color-panel" id="custom-ink-panel" hidden>
-          <div class="color-row">
-            <label class="color-pick" for="ink-color">
-              <input type="color" id="ink-color" value="#38bdf8">
-              <span>Ink color</span>
-            </label>
-            <input type="text" class="hex-input" id="ink-hex" value="#38bdf8" maxlength="7" spellcheck="false" aria-label="Ink hex color">
-          </div>
-          <div class="swatch-strip" id="ink-swatches">
-            <button type="button" class="dot-swatch" data-ink="#ffffff" style="--c:#ffffff" aria-label="White"></button>
-            <button type="button" class="dot-swatch" data-ink="#38bdf8" style="--c:#38bdf8" aria-label="Sky blue"></button>
-            <button type="button" class="dot-swatch" data-ink="#a78bfa" style="--c:#a78bfa" aria-label="Violet"></button>
-            <button type="button" class="dot-swatch" data-ink="#f472b6" style="--c:#f472b6" aria-label="Pink"></button>
-            <button type="button" class="dot-swatch" data-ink="#fb7185" style="--c:#fb7185" aria-label="Coral"></button>
-            <button type="button" class="dot-swatch" data-ink="#fbbf24" style="--c:#fbbf24" aria-label="Gold"></button>
-            <button type="button" class="dot-swatch" data-ink="#34d399" style="--c:#34d399" aria-label="Emerald"></button>
-            <button type="button" class="dot-swatch" data-ink="#16181d" style="--c:#16181d" aria-label="Charcoal"></button>
-          </div>
-        </div>
-
-        <!-- Duotone dual color picker -->
-        <div class="color-panel" id="duotone-panel" hidden>
-          <div class="duo-row">
-            <label class="color-pick" for="duo-a">
-              <input type="color" id="duo-a" value="#4c1d95">
-              <span>Shadows</span>
-            </label>
-            <button type="button" class="btn btn-ghost btn-xs" id="swap-duo-btn" title="Swap shadow and highlight colors" aria-label="Swap duotone colors">⇄</button>
-            <label class="color-pick" for="duo-b">
-              <input type="color" id="duo-b" value="#22d3ee">
-              <span>Highlights</span>
-            </label>
-          </div>
-          <div class="sample-pills mt-6">
-            <button type="button" class="pill" data-duo="#4c1d95,#22d3ee">Synth</button>
-            <button type="button" class="pill" data-duo="#0c4a6e,#67e8f9">Ocean</button>
-            <button type="button" class="pill" data-duo="#7f1d1d,#fde047">Ember</button>
-            <button type="button" class="pill" data-duo="#064e3b,#6ee7b7">Mint</button>
-            <button type="button" class="pill" data-duo="#831843,#f9a8d4">Rose</button>
-          </div>
-        </div>
-
-        <!-- Saturation (Original color mode) -->
-        <div class="field mt-12" id="sat-field" hidden>
-          <div class="field-head"><label for="opt-saturation">Saturation</label><output id="val-saturation" for="opt-saturation" title="Double-click to reset"></output></div>
-          <input type="range" id="opt-saturation" min="0" max="2.5" step="0.05" title="Double-click to reset">
-        </div>
-
-        <h3 class="sub-title">Canvas Background</h3>
-        <div class="segmented segmented-3" role="radiogroup" aria-label="Background" id="bg-group">
-          <button type="button" role="radio" data-bg="dark"><span class="swatch swatch-dark"></span>Dark</button>
-          <button type="button" role="radio" data-bg="light"><span class="swatch swatch-light"></span>Light</button>
-          <button type="button" role="radio" data-bg="custom"><span class="swatch" id="bg-custom-swatch"></span>Custom</button>
-        </div>
-
-        <div class="color-panel" id="custom-bg-panel" hidden>
-          <div class="color-row">
-            <label class="color-pick" for="bg-color">
-              <input type="color" id="bg-color" value="#071a33">
-              <span>Background</span>
-            </label>
-            <input type="text" class="hex-input" id="bg-hex" value="#071a33" maxlength="7" spellcheck="false" aria-label="Background hex color">
-          </div>
-          <div class="swatch-strip" id="bg-swatches">
-            <button type="button" class="dot-swatch" data-bgc="#0b0d12" style="--c:#0b0d12" aria-label="Obsidian"></button>
-            <button type="button" class="dot-swatch" data-bgc="#071a33" style="--c:#071a33" aria-label="Blueprint"></button>
-            <button type="button" class="dot-swatch" data-bgc="#02140b" style="--c:#02140b" aria-label="Terminal"></button>
-            <button type="button" class="dot-swatch" data-bgc="#1b0718" style="--c:#1b0718" aria-label="Plum"></button>
-            <button type="button" class="dot-swatch" data-bgc="#1c1408" style="--c:#1c1408" aria-label="Sepia dark"></button>
-            <button type="button" class="dot-swatch" data-bgc="#faf6ee" style="--c:#faf6ee" aria-label="Cream paper"></button>
-            <button type="button" class="dot-swatch" data-bgc="#ffffff" style="--c:#ffffff" aria-label="Pure white"></button>
-          </div>
-        </div>
-
-        <label class="switch mt-4">
-          <span class="switch-text"><strong>Transparent PNG</strong><small>Export without background fill</small></span>
-          <input type="checkbox" id="opt-transparent"><span class="track" aria-hidden="true"></span>
-        </label>
-      </section>
-
-      <!-- 4. Adjust -->
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">Adjust</h2>
-          <span class="mini-tip">Double-click to reset</span>
-        </div>
-        <div class="field">
-          <div class="field-head"><label for="opt-width">Width</label><output id="val-width" for="opt-width" title="Double-click to reset"></output></div>
-          <input type="range" id="opt-width" min="20" max="300" step="1" title="Double-click to reset">
-        </div>
-        <div class="field">
-          <div class="field-head"><label for="opt-brightness">Brightness</label><output id="val-brightness" for="opt-brightness" title="Double-click to reset"></output></div>
-          <input type="range" id="opt-brightness" min="0" max="2" step="0.05" title="Double-click to reset">
-        </div>
-        <div class="field">
-          <div class="field-head"><label for="opt-contrast">Contrast</label><output id="val-contrast" for="opt-contrast" title="Double-click to reset"></output></div>
-          <input type="range" id="opt-contrast" min="0" max="3" step="0.05" title="Double-click to reset">
-        </div>
-        <div class="field">
-          <div class="field-head"><label for="opt-aspect">Character aspect</label><output id="val-aspect" for="opt-aspect" title="Double-click to reset to auto"></output></div>
-          <input type="range" id="opt-aspect" min="0.3" max="1" step="0.01" title="Double-click to reset to auto">
-        </div>
-      </section>
-
-      <!-- 5. Typography & FX -->
-      <section class="card">
-        <h2 class="card-title">Typography &amp; FX</h2>
-        <div class="field">
-          <div class="field-head"><label for="opt-font">Font</label></div>
-          <select class="select-input" id="opt-font">
-            <option value="jetbrains">JetBrains Mono</option>
-            <option value="space">Space Mono</option>
-            <option value="plex">IBM Plex Mono</option>
-            <option value="courier">Courier Prime (Typewriter)</option>
-            <option value="vt323">VT323 (Retro Terminal)</option>
-          </select>
-        </div>
-
-        <div class="switches">
-          <label class="switch">
-            <span class="switch-text"><strong>Bold ink</strong><small>Thicker, punchier characters</small></span>
-            <input type="checkbox" id="opt-bold"><span class="track" aria-hidden="true"></span>
-          </label>
-          <label class="switch">
-            <span class="switch-text"><strong>Phosphor glow</strong><small>Soft neon bloom (also in exports)</small></span>
-            <input type="checkbox" id="opt-glow"><span class="track" aria-hidden="true"></span>
-          </label>
-          <label class="switch">
-            <span class="switch-text"><strong>CRT scanlines</strong><small>Retro monitor horizontal lines</small></span>
-            <input type="checkbox" id="opt-scanlines"><span class="track" aria-hidden="true"></span>
-          </label>
-          <label class="switch">
-            <span class="switch-text"><strong>Fit to screen</strong><small>Auto-size preview to stage</small></span>
-            <input type="checkbox" id="opt-fit"><span class="track" aria-hidden="true"></span>
-          </label>
-        </div>
-
-        <div class="field mt-10">
-          <div class="field-head"><label for="opt-zoom">Font size</label><output id="val-zoom" for="opt-zoom"></output></div>
-          <input type="range" id="opt-zoom" min="2" max="28" step="0.5">
-        </div>
-
-        <div class="btn-split">
-          <button type="button" class="btn btn-ghost" id="undo-btn" disabled title="Undo last style change (Ctrl+Z)">↶ Undo</button>
-          <button type="button" class="btn btn-ghost" id="reset-btn" title="Reset all settings">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Reset
-          </button>
-        </div>
-      </section>
-    </aside>
-
-    <!-- ---------- Output ---------- -->
-    <section class="output" aria-label="Result">
-      <!-- Magic Style Presets Bar -->
-      <div class="presets-bar" id="presets-bar" aria-label="Quick style presets">
-        <button type="button" class="preset-chip preset-shuffle" id="shuffle-btn" title="Apply a random creative style (S)">
-          <span>🎲</span> Surprise me
+      <nav class="topbar-right" aria-label="Studio utilities">
+        <button type="button" class="wire-btn wire-btn-sm inspector-toggle-btn" id="inspector-toggle-btn" aria-expanded="true" aria-controls="inspector-rail" title="Toggle parameter inspector">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+          <span class="toggle-label">CONTROLS</span>
         </button>
-        <button type="button" class="preset-chip" data-preset="classic"><span class="pdot" style="--c:#e8e9ee"></span>Classic</button>
-        <button type="button" class="preset-chip" data-preset="colorpop"><span class="pdot" style="--c:conic-gradient(#ef4444,#f59e0b,#22c55e,#38bdf8,#a855f7,#ef4444)"></span>Color Pop</button>
-        <button type="button" class="preset-chip" data-preset="matrix"><span class="pdot" style="--c:#34d399"></span>Matrix</button>
-        <button type="button" class="preset-chip" data-preset="cyberpunk"><span class="pdot" style="--c:linear-gradient(135deg,#f472b6,#22d3ee)"></span>Cyberpunk</button>
-        <button type="button" class="preset-chip" data-preset="blueprint"><span class="pdot" style="--c:#38bdf8"></span>Blueprint</button>
-        <button type="button" class="preset-chip" data-preset="crt"><span class="pdot" style="--c:#fbbf24"></span>Retro CRT</button>
-        <button type="button" class="preset-chip" data-preset="alphabet"><span class="pdot" style="--c:linear-gradient(135deg,#a78bfa,#22d3ee)"></span>Alphabet</button>
-        <button type="button" class="preset-chip" data-preset="binary"><span class="pdot" style="--c:#67e8f9"></span>Binary 01</button>
-        <button type="button" class="preset-chip" data-preset="newspaper"><span class="pdot" style="--c:#ffffff"></span>Newspaper</button>
-        <button type="button" class="preset-chip" data-preset="wordpop"><span class="pdot" style="--c:linear-gradient(135deg,#fb7185,#fbbf24)"></span>Word Art</button>
-      </div>
+        <button type="button" class="wire-btn wire-btn-sm wire-btn-icon" id="shortcuts-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+        <a class="wire-btn wire-btn-sm" href="https://github.com/Soham-Ghosal/Image-to-ASCII-Converter" target="_blank" rel="noopener" aria-label="Open GitHub repository">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          <span class="hide-sm">GITHUB</span>
+        </a>
+      </nav>
+    </header>
 
-      <div class="toolbar">
-        <div class="stats">
-          <span class="badge badge-live" id="live-badge" hidden><span class="live-dot"></span>LIVE</span>
-          <span class="badge" id="dims" title="Columns × rows">No image</span>
-          <span class="badge badge-dim" id="timing" hidden></span>
-        </div>
-        <div class="actions">
-          <button type="button" class="btn btn-soft" id="snap-btn" hidden title="Freeze current camera frame">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
-            Snap
-          </button>
-          <button type="button" class="btn" id="compare-btn" disabled aria-pressed="false" title="Compare original vs ASCII (C)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <span class="hide-sm">Compare</span>
-          </button>
-          <button type="button" class="btn btn-primary" id="copy-btn" disabled title="Copy as text">
-            <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m5 13 4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span class="hide-xs" id="copy-label">Copy</span>
-          </button>
-          <button type="button" class="btn" id="txt-btn" disabled title="Download .txt">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            TXT
-          </button>
-          <button type="button" class="btn" id="html-btn" disabled title="Download .html">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            HTML
-          </button>
-          <button type="button" class="btn" id="png-btn" disabled title="Download .png">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            PNG
-          </button>
-        </div>
-      </div>
+    <!-- ============ Mobile Segmented Workspace Switcher (< 768px) ============ -->
+    <nav class="mobile-view-nav has-glide" id="mobile-view-nav" role="tablist" aria-label="Workspace panels">
+      <span class="glide-pill glide-underline" aria-hidden="true"></span>
+      <button type="button" role="tab" data-mobile-view="source" aria-selected="false">SOURCE</button>
+      <button type="button" role="tab" data-mobile-view="output" aria-selected="true">OUTPUT</button>
+      <button type="button" role="tab" data-mobile-view="controls" aria-selected="false">CONTROLS</button>
+    </nav>
 
-      <div class="stage-shell" id="stage-shell">
-        <div class="stage" id="stage" data-bg="dark" data-palette="mono">
-          <div class="empty" id="empty-state">
-            <pre class="intro-art" id="intro-art" aria-hidden="true"></pre>
-            <h1>Turn any image or word into <span class="grad-text">ASCII art</span></h1>
-            <p>Drop a photo anywhere, type a custom banner, or start your camera. Style with 17+ alphabets &amp; charsets, custom colors, duotones, and CRT effects.</p>
-            <div class="empty-actions">
-              <button type="button" class="btn btn-primary btn-lg" id="choose-btn">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Choose image
-              </button>
-              <button type="button" class="btn btn-lg" id="sample-btn-2">Try a sample</button>
-              <button type="button" class="btn btn-soft btn-lg" id="text-btn-2">Create text art</button>
-              <button type="button" class="btn btn-ghost btn-lg" id="cam-btn-2">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7l-7 5 7 5V7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                Camera
-              </button>
+    <!-- ============ Split-Screen Studio Workspace ============ -->
+    <main class="studio-grid" id="studio-grid" data-mobile-view="output">
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           LEFT PANEL — ATMOSPHERIC SOURCE & REFERENCE SAMPLES STUDIO
+           ══════════════════════════════════════════════════════════════════ -->
+      <section class="source-panel" id="source-panel" aria-label="Source input studio">
+        <div class="source-inner">
+          <div class="source-top">
+            <div class="source-eyebrow-row">
+              <span class="panel-index">01</span>
+              <span class="panel-label">SOURCE STUDIO</span>
+              <span class="panel-coord hide-sm">IN // OPTICS</span>
+            </div>
+
+            <div class="segmented segmented-3 source-tabs has-glide" role="tablist" aria-label="Source mode" id="source-tabs">
+              <span class="glide-pill" aria-hidden="true"></span>
+              <button type="button" role="tab" data-src-tab="image" aria-selected="true">IMAGE</button>
+              <button type="button" role="tab" data-src-tab="text" aria-selected="false">TEXT ART</button>
+              <button type="button" role="tab" data-src-tab="camera" aria-selected="false">CAMERA</button>
             </div>
           </div>
 
-          <div class="art-wrap" id="art-wrap" hidden>
-            <pre class="ascii" id="output" aria-label="ASCII art output"></pre>
-            <div class="compare-layer" id="compare-layer" style="--split: 50%" hidden>
-              <img id="compare-img" alt="Original image for comparison" draggable="false">
-              <span class="compare-tag compare-tag-left" id="compare-tag-left">Original</span>
-              <span class="compare-tag compare-tag-right" id="compare-tag-right">ASCII</span>
-              <div class="compare-divider" id="compare-divider" role="slider" tabindex="0"
-                   aria-label="Slide to compare original and ASCII" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-                <span class="compare-knob" aria-hidden="true">⇄</span>
+          <!-- Image / Camera Upload & Preview Viewport -->
+          <div class="source-body" id="pane-image">
+            <div class="preview-frame" id="preview-frame">
+              <span class="crosshair ch-tl" aria-hidden="true"></span>
+              <span class="crosshair ch-tr" aria-hidden="true"></span>
+              <span class="crosshair ch-bl" aria-hidden="true"></span>
+              <span class="crosshair ch-br" aria-hidden="true"></span>
+
+              <label class="dropzone" id="dropzone" tabindex="0">
+                <input type="file" id="file-input" accept="image/*" hidden>
+                <img id="thumb" alt="Selected image preview" hidden>
+                <video id="cam-video" playsinline muted hidden></video>
+
+                <!-- Animated Electric Cyan Scanning Beam -->
+                <div class="scan-laser" id="scan-laser" aria-hidden="true"></div>
+
+                <span class="dz-empty">
+                  <span class="dz-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <strong>DROP IMAGE TO CONVERT</strong>
+                  <span>Drop an image, press Ctrl+V, or select a sample below</span>
+                  <span class="dz-formats">PNG · JPG · WEBP · GIF · SVG</span>
+                </span>
+                <span class="dz-change">REPLACE SOURCE</span>
+              </label>
+
+              <!-- Frosted Metadata Overlay -->
+              <div class="preview-meta">
+                <span class="preview-meta-dot" aria-hidden="true"></span>
+                <span id="file-meta" class="truncate">AWAITING INPUT · DROP, PASTE OR PICK SAMPLE</span>
+              </div>
+            </div>
+
+            <!-- Hairline Source Controls below Preview -->
+            <div class="source-actions">
+              <button type="button" class="source-btn source-btn-grow" id="upload-replace-btn" title="Upload or replace image">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="upload-replace-label">UPLOAD</span>
+              </button>
+              <button type="button" class="source-btn source-btn-icon" id="rotate-btn" disabled title="Rotate 90° clockwise" aria-label="Rotate image 90 degrees">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="source-btn source-btn-icon" id="flip-btn" disabled title="Flip horizontally" aria-label="Flip image horizontally">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3m8-18h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M12 20v2m0-8v2m0-8v2m0-6v2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+              </button>
+              <button type="button" class="source-btn" id="clear-source-btn" disabled title="Clear current image" aria-label="Clear source">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                <span>CLEAR</span>
+              </button>
+            </div>
+
+            <!-- Live Camera Toggle (Camera tab only) -->
+            <div class="cam-controls" id="cam-controls" hidden>
+              <button type="button" class="source-btn source-btn-block" id="cam-btn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7l-7 5 7 5V7Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+                <span id="cam-btn-label">START LIVE CAMERA</span>
+              </button>
+            </div>
+
+            <!-- Curated Reference Samples Showcase -->
+            <section class="ref-gallery-panel" id="sample-bar" aria-label="Reference Samples">
+              <div class="ref-gallery-head">
+                <div class="ref-head-left">
+                  <svg class="ref-grid-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                  </svg>
+                  <h2 class="ref-title">REFERENCE SAMPLES</h2>
+                </div>
+                <div class="ref-head-right">
+                  <span class="ref-count" id="sample-count">6 PRESETS</span>
+                  <button type="button" class="ref-collapse-btn" id="gallery-toggle-btn" aria-expanded="true" aria-controls="ref-gallery-body" title="Collapse or expand reference samples" aria-label="Toggle reference samples">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ref-gallery-body" id="ref-gallery-body">
+                <!-- Sliding Filter Chips Bar -->
+                <div class="ref-filters has-glide" id="sample-filters" role="tablist" aria-label="Filter reference samples">
+                  <span class="glide-pill" aria-hidden="true"></span>
+                  <button type="button" role="tab" data-filter="all" aria-selected="true">ALL</button>
+                  <button type="button" role="tab" data-filter="architecture" aria-selected="false">ARCHITECTURE</button>
+                  <button type="button" role="tab" data-filter="cyberpunk" aria-selected="false">CYBERPUNK</button>
+                  <button type="button" role="tab" data-filter="portraits" aria-selected="false">PORTRAITS</button>
+                  <button type="button" role="tab" data-filter="geometric" aria-selected="false">GEOMETRIC</button>
+                </div>
+
+                <!-- Responsive Thumbnail Grid (Desktop) / Swipeable Strip (Tablet & Mobile) -->
+                <div class="ref-grid-shell">
+                  <div class="ref-grid" id="sample-gallery" role="list" aria-label="Curated reference presets"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Text Banner Creator -->
+          <div class="source-body text-pane" id="pane-text" hidden>
+            <div class="text-studio-box">
+              <label class="sample-label" for="banner-text">BANNER TEXT INPUT</label>
+              <textarea class="text-area" id="banner-text" rows="3" maxlength="100" placeholder="Type a word, name, or letter…" aria-label="Text to convert into ASCII art">ASCII&#10;ART</textarea>
+              <div class="inline-row">
+                <span class="row-label">STYLE</span>
+                <div class="pill-group" role="radiogroup" aria-label="Banner text style" id="banner-style-group">
+                  <button type="button" class="glass-pill" role="radio" data-bstyle="bold" aria-checked="true">Bold</button>
+                  <button type="button" class="glass-pill" role="radio" data-bstyle="serif">Serif</button>
+                  <button type="button" class="glass-pill" role="radio" data-bstyle="mono">Mono</button>
+                  <button type="button" class="glass-pill" role="radio" data-bstyle="outline">Outline</button>
+                </div>
+              </div>
+              <div class="inline-row">
+                <span class="row-label">FILL</span>
+                <div class="pill-group" role="radiogroup" aria-label="Banner text fill" id="banner-fill-group">
+                  <button type="button" class="glass-pill" role="radio" data-bfill="gradient" aria-checked="true">Neon</button>
+                  <button type="button" class="glass-pill" role="radio" data-bfill="fire">Fire</button>
+                  <button type="button" class="glass-pill" role="radio" data-bfill="rainbow">Rainbow</button>
+                  <button type="button" class="glass-pill" role="radio" data-bfill="white">White</button>
+                </div>
+              </div>
+              <p class="source-hint">Synthesizes live typography into the ASCII engine — combine with any glyph ramp, palette, or CRT shader.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           CENTER PANEL — OBSIDIAN TECHNICAL ASCII OUTPUT CANVAS (#060708)
+           ══════════════════════════════════════════════════════════════════ -->
+      <section class="output-panel" id="output-panel" aria-label="ASCII output canvas">
+        <!-- Non-blocking 1px Top Processing Progress Rail -->
+        <div class="canvas-progress-rail" id="canvas-progress" aria-hidden="true"></div>
+
+        <!-- Monumental Studio Header & Primary Actions -->
+        <div class="canvas-header">
+          <div class="canvas-metric-block">
+            <div class="canvas-kicker">
+              <span class="kicker-idx">02</span>
+              <span>ASCII MATRIX</span>
+              <span class="badge-live" id="live-badge" hidden><span class="live-dot"></span>LIVE</span>
+              <span class="badge-processing" id="processing-badge" hidden>PROCESSING…</span>
+            </div>
+            <div class="hero-readout">
+              <span class="hero-number" id="hero-cols">120</span>
+              <span class="hero-unit">COLS</span>
+              <span class="hero-slash" aria-hidden="true">/</span>
+              <span class="hero-res" id="hero-res">STANDBY</span>
+            </div>
+          </div>
+
+          <div class="canvas-actions">
+            <button type="button" class="wire-btn wire-btn-cyan" id="snap-btn" hidden title="Freeze current camera frame">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>
+              <span>SNAP</span>
+            </button>
+            <button type="button" class="wire-btn" id="peek-btn" disabled title="Hold to peek original image (Space)" aria-label="Hold to peek original image">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+              <span class="hide-lg">PEEK</span>
+            </button>
+            <button type="button" class="wire-btn" id="compare-btn" disabled aria-pressed="false" title="Split compare curtain (V)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 2v20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+              <span class="hide-lg">SPLIT</span>
+            </button>
+            <button type="button" class="wire-btn wire-btn-gold" id="copy-btn" disabled title="Copy ASCII as plain text (C)">
+              <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+              <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m5 13 4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="copy-label">COPY ASCII</span>
+            </button>
+            <div class="export-group" role="group" aria-label="Export formats">
+              <button type="button" class="wire-btn wire-btn-export" id="txt-btn" disabled title="Download .TXT (S)">.TXT</button>
+              <button type="button" class="wire-btn wire-btn-export" id="html-btn" disabled title="Download .HTML">.HTML</button>
+              <button type="button" class="wire-btn wire-btn-export" id="png-btn" disabled title="Download .PNG">.PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Style Presets Strip -->
+        <div class="presets-bar" id="presets-bar" aria-label="Quick style presets">
+          <button type="button" class="preset-chip preset-shuffle" id="shuffle-btn" title="Apply a random creative style (X)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            SURPRISE
+          </button>
+          <button type="button" class="preset-chip" data-preset="classic"><span class="pdot" style="--c:#EFF3F5"></span>Classic</button>
+          <button type="button" class="preset-chip" data-preset="colorpop"><span class="pdot" style="--c:conic-gradient(#ef4444,#f59e0b,#22c55e,#38bdf8,#a855f7,#ef4444)"></span>Color Pop</button>
+          <button type="button" class="preset-chip" data-preset="matrix"><span class="pdot" style="--c:#34d399"></span>Matrix</button>
+          <button type="button" class="preset-chip" data-preset="cyberpunk"><span class="pdot" style="--c:linear-gradient(135deg,#2DD4F7,#CBB282)"></span>Cyberpunk</button>
+          <button type="button" class="preset-chip" data-preset="blueprint"><span class="pdot" style="--c:#2DD4F7"></span>Blueprint</button>
+          <button type="button" class="preset-chip" data-preset="crt"><span class="pdot" style="--c:#fbbf24"></span>Retro CRT</button>
+          <button type="button" class="preset-chip" data-preset="alphabet"><span class="pdot" style="--c:linear-gradient(135deg,#a78bfa,#22d3ee)"></span>Alphabet</button>
+          <button type="button" class="preset-chip" data-preset="binary"><span class="pdot" style="--c:#67e8f9"></span>Binary 01</button>
+          <button type="button" class="preset-chip" data-preset="newspaper"><span class="pdot" style="--c:#faf6ee"></span>Newspaper</button>
+          <button type="button" class="preset-chip" data-preset="wordpop"><span class="pdot" style="--c:linear-gradient(135deg,#fb7185,#fbbf24)"></span>Word Art</button>
+        </div>
+
+        <!-- Pitch-Black Obsidian Viewport Shell -->
+        <div class="stage-shell" id="stage-shell">
+          <div class="stage" id="stage" data-bg="dark" data-palette="mono">
+            <!-- Idle / Empty Hero State -->
+            <div class="empty" id="empty-state">
+              <pre class="intro-art" id="intro-art" aria-hidden="true"></pre>
+              <div class="empty-kicker">PRECISION GLYPH SYNTHESIS</div>
+              <h1>ARCHITECTURAL <span class="gold-text">ASCII</span> STUDIO</h1>
+              <p>Drop an image, press <kbd>Ctrl</kbd>+<kbd>V</kbd>, or select a reference sample on the left to convert immediately.</p>
+              <div class="empty-actions">
+                <button type="button" class="wire-btn wire-btn-gold wire-btn-lg" id="choose-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  UPLOAD IMAGE
+                </button>
+                <button type="button" class="wire-btn wire-btn-lg" id="sample-btn-2">TRY ATHENIA VILLA</button>
+                <button type="button" class="wire-btn wire-btn-lg" id="text-btn-2">TEXT ART</button>
+                <button type="button" class="wire-btn wire-btn-lg" id="cam-btn-2">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7l-7 5 7 5V7Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+                  CAMERA
+                </button>
+              </div>
+            </div>
+
+            <!-- Active ASCII Canvas + Compare / Peek Curtain -->
+            <div class="art-wrap" id="art-wrap" hidden>
+              <pre class="ascii" id="output" aria-label="ASCII art output"></pre>
+              <div class="compare-layer" id="compare-layer" style="--split: 50%" hidden>
+                <img id="compare-img" alt="Original image for comparison" draggable="false">
+                <span class="compare-tag compare-tag-left" id="compare-tag-left">ORIGINAL</span>
+                <span class="compare-tag compare-tag-right" id="compare-tag-right">ASCII</span>
+                <div class="compare-divider" id="compare-divider" role="slider" tabindex="0"
+                     aria-label="Slide to compare original and ASCII" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                  <span class="compare-knob" aria-hidden="true">⇄</span>
+                </div>
               </div>
             </div>
           </div>
+
+          <!-- CRT Scanlines Overlay -->
+          <div class="scanlines-overlay" id="scanlines-overlay" aria-hidden="true" hidden></div>
+
+          <!-- Floating Live Cell Inspector (Bottom-Left) -->
+          <button type="button" class="inspector-chip" id="inspector-chip" hidden title="Click to copy hovered hex color">
+            <span class="insp-swatch" id="insp-swatch"></span>
+            <span id="insp-text"></span>
+          </button>
+
+          <!-- Floating Viewport Controls Dock (Bottom-Right) -->
+          <div class="zoom-dock" id="zoom-dock" hidden aria-label="Canvas viewing controls">
+            <button type="button" id="zoom-out-btn" title="Zoom out (-)" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-fit-btn" title="Reset zoom / Fit (R)">FIT</button>
+            <button type="button" id="zoom-in-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+            <span class="dock-sep" aria-hidden="true"></span>
+            <button type="button" id="quick-invert-btn" title="Invert tones (I)" aria-pressed="false">INV</button>
+            <button type="button" id="quick-scanlines-btn" title="Toggle CRT scanlines" aria-pressed="false">CRT</button>
+            <span class="dock-sep" aria-hidden="true"></span>
+            <button type="button" id="fullscreen-btn" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen">⤢</button>
+          </div>
         </div>
 
-        <!-- Floating scanlines overlay -->
-        <div class="scanlines-overlay" id="scanlines-overlay" aria-hidden="true" hidden></div>
+        <!-- Technical Telemetry Footer Bar -->
+        <footer class="telemetry-bar" aria-label="Output telemetry">
+          <div class="telemetry-metrics">
+            <span class="tele-item">
+              <span class="tele-key">GRID</span>
+              <span class="tele-val" id="dims">NO INPUT</span>
+            </span>
+            <span class="tele-sep" id="timing-sep" hidden aria-hidden="true"></span>
+            <span class="tele-item" id="timing" hidden></span>
+            <span class="tele-sep hide-sm profile-sep" aria-hidden="true"></span>
+            <span class="tele-item hide-sm tele-item-profile">
+              <span class="tele-key">PROFILE</span>
+              <span class="tele-val truncate" id="telemetry-mode">SIMPLE · MONO</span>
+            </span>
+          </div>
+          <div class="telemetry-hints hide-lg">
+            <span><kbd>1–6</kbd> SAMPLES</span>
+            <span><kbd>SPACE</kbd> PEEK</span>
+            <span><kbd>?</kbd> KEYS</span>
+          </div>
+        </footer>
+      </section>
 
-        <!-- Floating live cell inspector (bottom-left) -->
-        <button type="button" class="inspector-chip" id="inspector-chip" hidden title="Click to copy hovered hex color">
-          <span class="insp-swatch" id="insp-swatch"></span>
-          <span id="insp-text"></span>
-        </button>
-
-        <!-- Floating zoom & fullscreen dock (bottom-right) -->
-        <div class="zoom-dock" id="zoom-dock" hidden aria-label="Zoom and view controls">
-          <button type="button" id="zoom-out-btn" title="Zoom out (-)" aria-label="Zoom out">−</button>
-          <button type="button" id="zoom-fit-btn" title="Fit to screen (0)">Fit</button>
-          <button type="button" id="zoom-in-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
-          <span class="dock-sep" aria-hidden="true"></span>
-          <button type="button" id="fullscreen-btn" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen">⤢</button>
+      <!-- ══════════════════════════════════════════════════════════════════
+           RIGHT RAIL / DRAWER — PRECISION PARAMETER INSPECTOR
+           ══════════════════════════════════════════════════════════════════ -->
+      <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+      <aside class="inspector-rail" id="inspector-rail" aria-label="Precision parameter controls">
+        <div class="rail-header">
+          <div class="rail-title-wrap">
+            <span class="kicker-idx">03</span>
+            <h2 class="rail-title">PARAMETERS</h2>
+          </div>
+          <div class="rail-header-actions">
+            <button type="button" class="wire-btn wire-btn-xs" id="undo-btn" disabled title="Revert previous image or settings (Ctrl+Z)">REVERT</button>
+            <button type="button" class="wire-btn wire-btn-xs" id="reset-btn" title="Reset all parameters">RESET</button>
+            <button type="button" class="wire-btn wire-btn-xs wire-btn-icon drawer-close-btn" id="drawer-close-btn" aria-label="Close controls">✕</button>
+          </div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <footer class="footer">
-    <span>ASCII ART · 100% browser-based — your images never leave your device.</span>
-    <span class="hide-xs">Hold <kbd>Space</kbd> to peek · <kbd>S</kbd> surprise style · <kbd>?</kbd> shortcuts</span>
-    <a href="https://github.com/Soham-Ghosal/Image-to-ASCII-Converter" target="_blank" rel="noopener">Open source on GitHub</a>
-  </footer>
+        <div class="rail-scroll">
+          <!-- 1. Matrix & Calibration -->
+          <section class="param-section">
+            <div class="section-head">
+              <h3 class="section-title">CALIBRATION</h3>
+              <span class="section-tip">DBL-CLICK RESET</span>
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="opt-width">COLUMNS</label><output id="val-width" for="opt-width" title="Double-click to reset"></output></div>
+              <input type="range" id="opt-width" min="20" max="300" step="1" title="Double-click to reset">
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="opt-brightness">BRIGHTNESS</label><output id="val-brightness" for="opt-brightness" title="Double-click to reset"></output></div>
+              <input type="range" id="opt-brightness" min="0" max="2" step="0.05" title="Double-click to reset">
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="opt-contrast">CONTRAST</label><output id="val-contrast" for="opt-contrast" title="Double-click to reset"></output></div>
+              <input type="range" id="opt-contrast" min="0" max="3" step="0.05" title="Double-click to reset">
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="opt-aspect">CELL ASPECT</label><output id="val-aspect" for="opt-aspect" title="Double-click to reset to auto"></output></div>
+              <input type="range" id="opt-aspect" min="0.3" max="1" step="0.01" title="Double-click to reset to auto">
+            </div>
+          </section>
 
-  <!-- Drop overlay -->
-  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
-    <div class="drop-box">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <strong>Drop to convert</strong>
+          <!-- 2. Characters & Alphabets -->
+          <section class="param-section">
+            <div class="section-head">
+              <h3 class="section-title">GLYPH RAMP</h3>
+            </div>
+            <div class="segmented segmented-3 has-glide" role="tablist" aria-label="Character category" id="charset-tabs">
+              <span class="glide-pill" aria-hidden="true"></span>
+              <button type="button" role="tab" data-cat="classic" aria-selected="true">Classic</button>
+              <button type="button" role="tab" data-cat="alphabets" aria-selected="false">Alpha</button>
+              <button type="button" role="tab" data-cat="creative" aria-selected="false">Creative</button>
+            </div>
+
+            <div class="chips" role="radiogroup" aria-label="Character set" id="charset-group">
+              <!-- Classic -->
+              <button type="button" class="chip" role="radio" data-cat="classic" data-charset="simple"><b>Simple</b><code> .:-=+*#%@</code></button>
+              <button type="button" class="chip" role="radio" data-cat="classic" data-charset="detailed"><b>Detailed</b><code>.'`^",:;Il!i&gt;&lt;~+</code></button>
+              <button type="button" class="chip" role="radio" data-cat="classic" data-charset="blocks"><b>Blocks</b><code> ░▒▓█</code></button>
+              <button type="button" class="chip" role="radio" data-cat="classic" data-charset="braille"><b>Braille</b><code> ⡀⡄⡆⡇⣇⣧⣷⣿</code></button>
+              <button type="button" class="chip" role="radio" data-cat="classic" data-charset="dots"><b>Dots</b><code> .·•oO0@</code></button>
+              <button type="button" class="chip" role="radio" data-cat="classic" data-charset="slashes"><b>Hatch</b><code> .:/|\X#</code></button>
+              <button type="button" class="chip" role="radio" data-cat="classic" data-charset="minimal"><b>Minimal</b><code> .:;+xX$</code></button>
+              <button type="button" class="chip" role="radio" data-cat="classic" data-charset="binary"><b>Solid</b><code> #</code></button>
+              <!-- Alphabets & digits -->
+              <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="uppercase" hidden><b>ABC Upper</b><code> .ILTJCFSVYZK</code></button>
+              <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="lowercase" hidden><b>abc Lower</b><code> .ilrtcvxzsun</code></button>
+              <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="numbers" hidden><b>Numbers</b><code> .1723549608</code></button>
+              <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="binary01" hidden><b>Binary 01</b><code> 01</code></button>
+              <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="hex" hidden><b>Hex 0–F</b><code> .173254960ACF</code></button>
+              <button type="button" class="chip" role="radio" data-cat="alphabets" data-charset="katakana" hidden><b>Katakana</b><code> ･ｰｦｧｨｩｪｫｯｱｲｳ</code></button>
+              <!-- Creative -->
+              <button type="button" class="chip" role="radio" data-cat="creative" data-charset="boxdraw" hidden><b>Box Draw</b><code> ·─│┌┐└┘├┤┬┴┼╬</code></button>
+              <button type="button" class="chip" role="radio" data-cat="creative" data-charset="stars" hidden><b>Stars</b><code> .·:+*✦✧★</code></button>
+              <button type="button" class="chip" role="radio" data-cat="creative" data-charset="morse" hidden><b>Morse</b><code> .·:-=═</code></button>
+              <button type="button" class="chip" role="radio" data-cat="creative" data-charset="word" hidden><b>Word Fill</b><code>YOUR NAME HERE</code></button>
+              <!-- Always visible custom ramp -->
+              <button type="button" class="chip chip-wide" role="radio" data-cat="all" data-charset="custom"><b>Custom Ramp</b><code>custom chars</code></button>
+            </div>
+
+            <div class="custom-wrap" id="word-wrap" hidden>
+              <input type="text" class="text-input" id="word-input" maxlength="60" placeholder="Type any word or name…" spellcheck="false" autocomplete="off" aria-label="Word or phrase to fill the image">
+              <div class="mini-pills mt-6">
+                <button type="button" class="pill" data-word="ASCII">ASCII</button>
+                <button type="button" class="pill" data-word="HELLO">HELLO</button>
+                <button type="button" class="pill" data-word="CORE">CORE</button>
+                <button type="button" class="pill" data-word="0101">0101</button>
+              </div>
+              <p class="hint">Repeats phrase across luminance mask.</p>
+            </div>
+
+            <div class="custom-wrap" id="custom-wrap" hidden>
+              <div class="input-row">
+                <input type="text" class="text-input" id="custom-chars" spellcheck="false" autocomplete="off" aria-label="Custom characters, light to heavy">
+                <button type="button" class="wire-btn wire-btn-icon" id="reverse-custom-btn" title="Reverse character order" aria-label="Reverse character order">⇄</button>
+              </div>
+              <p class="hint" id="custom-hint">Order lightest to heaviest (min 2 chars).</p>
+            </div>
+
+            <div class="switches">
+              <label class="switch">
+                <span class="switch-text"><strong>Sketch / Outline</strong><small>Directional Sobel edges</small></span>
+                <input type="checkbox" id="opt-edges"><span class="track" aria-hidden="true"></span>
+              </label>
+              <label class="switch">
+                <span class="switch-text"><strong>Invert Tones</strong><small>Swap light and dark values</small></span>
+                <input type="checkbox" id="opt-invert"><span class="track" aria-hidden="true"></span>
+              </label>
+              <label class="switch">
+                <span class="switch-text"><strong>Floyd-Steinberg Dither</strong><small>Smoother low-ramp shading</small></span>
+                <input type="checkbox" id="opt-dither"><span class="track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- 3. Chromatics & Background -->
+          <section class="param-section">
+            <div class="section-head">
+              <h3 class="section-title">CHROMATICS</h3>
+            </div>
+
+            <div class="palette-grid" role="radiogroup" aria-label="Color palette" id="palette-group">
+              <button type="button" class="pal-btn" role="radio" data-palette="mono"><span class="pal-dot pal-mono"></span>Mono</button>
+              <button type="button" class="pal-btn" role="radio" data-palette="color"><span class="pal-dot pal-color"></span>RGB</button>
+              <button type="button" class="pal-btn" role="radio" data-palette="custom"><span class="pal-dot pal-custom" id="pal-custom-dot"></span>Ink</button>
+              <button type="button" class="pal-btn" role="radio" data-palette="duotone"><span class="pal-dot pal-duotone" id="pal-duo-dot"></span>Duo</button>
+              <button type="button" class="pal-btn" role="radio" data-palette="matrix"><span class="pal-dot pal-matrix"></span>Matrix</button>
+              <button type="button" class="pal-btn" role="radio" data-palette="amber"><span class="pal-dot pal-amber"></span>Amber</button>
+              <button type="button" class="pal-btn" role="radio" data-palette="neon"><span class="pal-dot pal-neon"></span>Neon</button>
+              <button type="button" class="pal-btn" role="radio" data-palette="sunset"><span class="pal-dot pal-sunset"></span>Sunset</button>
+              <button type="button" class="pal-btn" role="radio" data-palette="cyber"><span class="pal-dot pal-cyber"></span>Cyber</button>
+            </div>
+
+            <!-- Custom single ink color -->
+            <div class="color-panel" id="custom-ink-panel" hidden>
+              <div class="color-row">
+                <label class="color-pick" for="ink-color">
+                  <input type="color" id="ink-color" value="#2DD4F7">
+                  <span>Ink</span>
+                </label>
+                <input type="text" class="hex-input" id="ink-hex" value="#2DD4F7" maxlength="7" spellcheck="false" aria-label="Ink hex color">
+              </div>
+              <div class="swatch-strip" id="ink-swatches">
+                <button type="button" class="dot-swatch" data-ink="#EFF3F5" style="--c:#EFF3F5" aria-label="Architectural white"></button>
+                <button type="button" class="dot-swatch" data-ink="#2DD4F7" style="--c:#2DD4F7" aria-label="Electric cyan"></button>
+                <button type="button" class="dot-swatch" data-ink="#CBB282" style="--c:#CBB282" aria-label="Champagne gold"></button>
+                <button type="button" class="dot-swatch" data-ink="#34d399" style="--c:#34d399" aria-label="Emerald"></button>
+                <button type="button" class="dot-swatch" data-ink="#fbbf24" style="--c:#fbbf24" aria-label="Amber"></button>
+                <button type="button" class="dot-swatch" data-ink="#fb7185" style="--c:#fb7185" aria-label="Coral"></button>
+                <button type="button" class="dot-swatch" data-ink="#a78bfa" style="--c:#a78bfa" aria-label="Violet"></button>
+                <button type="button" class="dot-swatch" data-ink="#16181d" style="--c:#16181d" aria-label="Charcoal"></button>
+              </div>
+            </div>
+
+            <!-- Duotone dual color picker -->
+            <div class="color-panel" id="duotone-panel" hidden>
+              <div class="duo-row">
+                <label class="color-pick" for="duo-a">
+                  <input type="color" id="duo-a" value="#0C3342">
+                  <span>Dark</span>
+                </label>
+                <button type="button" class="wire-btn wire-btn-xs" id="swap-duo-btn" title="Swap shadow and highlight colors" aria-label="Swap duotone colors">⇄</button>
+                <label class="color-pick" for="duo-b">
+                  <input type="color" id="duo-b" value="#2DD4F7">
+                  <span>Light</span>
+                </label>
+              </div>
+              <div class="mini-pills mt-6">
+                <button type="button" class="pill" data-duo="#0C3342,#2DD4F7">Abyss</button>
+                <button type="button" class="pill" data-duo="#2a2417,#D8BF8E">Brass</button>
+                <button type="button" class="pill" data-duo="#4c1d95,#22d3ee">Synth</button>
+                <button type="button" class="pill" data-duo="#7f1d1d,#fde047">Ember</button>
+                <button type="button" class="pill" data-duo="#064e3b,#6ee7b7">Mint</button>
+              </div>
+            </div>
+
+            <!-- Saturation (Original RGB color mode) -->
+            <div class="field mt-10" id="sat-field" hidden>
+              <div class="field-head"><label for="opt-saturation">SATURATION</label><output id="val-saturation" for="opt-saturation" title="Double-click to reset"></output></div>
+              <input type="range" id="opt-saturation" min="0" max="2.5" step="0.05" title="Double-click to reset">
+            </div>
+
+            <div class="sub-head">CANVAS BACKDROP</div>
+            <div class="segmented segmented-3 has-glide" role="radiogroup" aria-label="Background" id="bg-group">
+              <span class="glide-pill" aria-hidden="true"></span>
+              <button type="button" role="radio" data-bg="dark"><span class="swatch swatch-dark"></span>Dark</button>
+              <button type="button" role="radio" data-bg="light"><span class="swatch swatch-light"></span>Light</button>
+              <button type="button" role="radio" data-bg="custom"><span class="swatch" id="bg-custom-swatch"></span>Custom</button>
+            </div>
+
+            <div class="color-panel" id="custom-bg-panel" hidden>
+              <div class="color-row">
+                <label class="color-pick" for="bg-color">
+                  <input type="color" id="bg-color" value="#071a33">
+                  <span>Backdrop</span>
+                </label>
+                <input type="text" class="hex-input" id="bg-hex" value="#071a33" maxlength="7" spellcheck="false" aria-label="Background hex color">
+              </div>
+              <div class="swatch-strip" id="bg-swatches">
+                <button type="button" class="dot-swatch" data-bgc="#060708" style="--c:#060708" aria-label="Obsidian"></button>
+                <button type="button" class="dot-swatch" data-bgc="#071a33" style="--c:#071a33" aria-label="Blueprint"></button>
+                <button type="button" class="dot-swatch" data-bgc="#02140b" style="--c:#02140b" aria-label="Terminal"></button>
+                <button type="button" class="dot-swatch" data-bgc="#1b0718" style="--c:#1b0718" aria-label="Plum"></button>
+                <button type="button" class="dot-swatch" data-bgc="#1c1408" style="--c:#1c1408" aria-label="Sepia dark"></button>
+                <button type="button" class="dot-swatch" data-bgc="#faf6ee" style="--c:#faf6ee" aria-label="Cream paper"></button>
+                <button type="button" class="dot-swatch" data-bgc="#ffffff" style="--c:#ffffff" aria-label="Pure white"></button>
+              </div>
+            </div>
+
+            <div class="switches">
+              <label class="switch">
+                <span class="switch-text"><strong>Transparent PNG</strong><small>Omit background on PNG export</small></span>
+                <input type="checkbox" id="opt-transparent"><span class="track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- 4. Typography & FX -->
+          <section class="param-section">
+            <div class="section-head">
+              <h3 class="section-title">TYPOGRAPHY &amp; FX</h3>
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="opt-font">MONOSPACE FONT</label></div>
+              <select class="select-input" id="opt-font">
+                <option value="jetbrains">JetBrains Mono</option>
+                <option value="space">Space Mono</option>
+                <option value="plex">IBM Plex Mono</option>
+                <option value="courier">Courier Prime (Typewriter)</option>
+                <option value="vt323">VT323 (Retro Terminal)</option>
+              </select>
+            </div>
+
+            <div class="field mt-10">
+              <div class="field-head"><label for="opt-zoom">FONT SIZE</label><output id="val-zoom" for="opt-zoom"></output></div>
+              <input type="range" id="opt-zoom" min="2" max="28" step="0.5">
+            </div>
+
+            <div class="switches">
+              <label class="switch">
+                <span class="switch-text"><strong>Bold Ink</strong><small>Heavier glyph weight</small></span>
+                <input type="checkbox" id="opt-bold"><span class="track" aria-hidden="true"></span>
+              </label>
+              <label class="switch">
+                <span class="switch-text"><strong>Phosphor Glow</strong><small>Subtle bloom (included in exports)</small></span>
+                <input type="checkbox" id="opt-glow"><span class="track" aria-hidden="true"></span>
+              </label>
+              <label class="switch">
+                <span class="switch-text"><strong>CRT Scanlines</strong><small>Horizontal monitor lines</small></span>
+                <input type="checkbox" id="opt-scanlines"><span class="track" aria-hidden="true"></span>
+              </label>
+              <label class="switch">
+                <span class="switch-text"><strong>Fit to Canvas</strong><small>Auto-scale preview to stage</small></span>
+                <input type="checkbox" id="opt-fit"><span class="track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ============ Mobile Frosted Export Popover & Sticky Bottom Action Bar (< 768px) ============ -->
+    <div class="mobile-export-sheet" id="mobile-export-sheet" hidden role="menu" aria-label="Export formats">
+      <button type="button" class="wire-btn" id="m-txt-btn" role="menuitem" disabled>EXPORT .TXT</button>
+      <button type="button" class="wire-btn" id="m-html-btn" role="menuitem" disabled>EXPORT .HTML</button>
+      <button type="button" class="wire-btn" id="m-png-btn" role="menuitem" disabled>EXPORT .PNG</button>
+    </div>
+
+    <div class="mobile-action-bar" id="mobile-action-bar" aria-label="Quick actions">
+      <button type="button" class="wire-btn wire-btn-gold" id="m-copy-btn" disabled>COPY</button>
+      <button type="button" class="wire-btn" id="m-export-btn" disabled aria-expanded="false" aria-controls="mobile-export-sheet">EXPORT ▾</button>
+      <button type="button" class="wire-btn wire-btn-cyan" id="m-convert-btn">CONVERT</button>
     </div>
   </div>
 
-  <!-- Keyboard shortcuts modal -->
+  <!-- ============ Full-Window Frosted Drag-and-Drop HUD ============ -->
+  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+    <div class="drop-box">
+      <span class="crosshair ch-tl"></span>
+      <span class="crosshair ch-tr"></span>
+      <span class="crosshair ch-bl"></span>
+      <span class="crosshair ch-br"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong>DROP IMAGE TO CONVERT</strong>
+      <span>Instant local engine · Zero upload</span>
+    </div>
+  </div>
+
+  <!-- ============ Keyboard Shortcuts Modal ============ -->
   <div class="modal-backdrop" id="shortcuts-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
       <div class="modal-head">
-        <h2 id="shortcuts-title">Keyboard Shortcuts</h2>
-        <button type="button" class="btn btn-ghost btn-icon-sm" id="shortcuts-close" aria-label="Close">✕</button>
+        <div>
+          <span class="modal-eyebrow">POWER ERGONOMICS</span>
+          <h2 id="shortcuts-title">KEYBOARD SHORTCUTS</h2>
+        </div>
+        <button type="button" class="wire-btn wire-btn-sm wire-btn-icon" id="shortcuts-close" aria-label="Close">✕</button>
       </div>
       <dl class="shortcut-list">
+        <div><dt><kbd>1</kbd> – <kbd>6</kbd></dt><dd>Load Reference Sample 1–6</dd></div>
         <div><dt><kbd>Ctrl</kbd> + <kbd>V</kbd></dt><dd>Paste image from clipboard</dd></div>
-        <div><dt>Hold <kbd>Space</kbd></dt><dd>Peek at original image</dd></div>
-        <div><dt><kbd>C</kbd></dt><dd>Toggle Before / After compare</dd></div>
-        <div><dt><kbd>S</kbd></dt><dd>Surprise me (random style)</dd></div>
-        <div><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Undo last style change</dd></div>
-        <div><dt><kbd>I</kbd></dt><dd>Invert light &amp; dark tones</dd></div>
-        <div><dt><kbd>G</kbd></dt><dd>Cycle sample images</dd></div>
-        <div><dt><kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></dt><dd>Zoom in, out, or Fit to screen</dd></div>
-        <div><dt><kbd>Ctrl</kbd> + Scroll</dt><dd>Smooth zoom on stage</dd></div>
-        <div><dt><kbd>F</kbd></dt><dd>Toggle fullscreen preview</dd></div>
-        <div><dt>Double-click slider</dt><dd>Reset that slider to default</dd></div>
+        <div><dt><kbd>C</kbd></dt><dd>Copy ASCII output</dd></div>
+        <div><dt><kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Export primary download (.TXT)</dd></div>
+        <div><dt>Hold <kbd>Space</kbd></dt><dd>Peek original image over ASCII</dd></div>
+        <div><dt><kbd>V</kbd></dt><dd>Toggle split compare curtain</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Toggle fullscreen ASCII canvas</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Reset zoom / Fit output canvas</dd></div>
+        <div><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Revert previous image or settings</dd></div>
+        <div><dt><kbd>I</kbd> / <kbd>X</kbd></dt><dd>Invert tones · Surprise style</dd></div>
+        <div><dt><kbd>?</kbd> / <kbd>Esc</kbd></dt><dd>Shortcuts modal · Close overlays</dd></div>
       </dl>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- ============ Frosted Bottom-Right Toast Stack (Max 3) ============ -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-relevant="additions text"></div>
 
+  <!-- Unmodified Conversion & Rendering Engines + Curated Gallery Module -->
   <script src="js/converter.js"></script>
   <script src="js/render.js"></script>
   <script src="js/samples.js"></script>
+  <script src="js/gallery.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
