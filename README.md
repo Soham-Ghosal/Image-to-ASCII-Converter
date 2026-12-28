@@ -23,9 +23,24 @@
   <img src="https://img.shields.io/badge/DEPLOY-PAGES_%C2%B7_VERCEL_%C2%B7_NETLIFY-CBB282?style=flat-square&labelColor=060708" alt="Deploy GitHub Pages Vercel Netlify" />
 </p>
 
-**[Launch Live Studio](https://soham-ghosal.github.io/Image-to-ASCII-Converter/)** · **[Quick Start](#4-quick-start)** · **[Controls & Shortcuts](#5-controls-shortcuts--export)** · **[Color Tokens](#6-color-tokens--security-note)**
+**[Live Web App](#live-web-application)** · **[Quick Start](#4-quick-start)** · **[Controls & Shortcuts](#5-controls-shortcuts--export)** · **[Color Tokens](#6-color-tokens--security-note)**
 
 </div>
+
+---
+
+## Live Web Application
+
+> [!IMPORTANT]
+> **Direct Link — Launch ASCII.CORE Instantly (Desktop, Tablet & Mobile):**
+>
+> ### [https://soham-ghosal.github.io/Image-to-ASCII-Converter/](https://soham-ghosal.github.io/Image-to-ASCII-Converter/)
+>
+> <a href="https://soham-ghosal.github.io/Image-to-ASCII-Converter/">
+>   <img src="https://img.shields.io/badge/OPEN_WEB_APP-LAUNCH_ASCII.CORE_%E2%86%92-2DD4F7?style=for-the-badge&labelColor=060708" alt="Launch ASCII.CORE Web Application" />
+> </a>
+>
+> No installation or account required — runs **100% locally in your browser** (Chrome, Safari, Firefox, Edge) with zero file uploads and instant one-tap Reference Samples.
 
 ---
 
@@ -309,3 +324,9 @@ The web studio in `web/` requires **no build command**:
 
 ### License
 No `LICENSE` file is currently committed in this repository. All rights remain with the repository author unless a license file is added.
+
+---
+
+<div align="center">
+  <sub><strong>ASCII.CORE</strong> · <a href="https://soham-ghosal.github.io/Image-to-ASCII-Converter/">Launch Web Studio</a> · <a href="#live-web-application">Direct Link</a> · <a href="#ascii-core">Back to Top</a></sub>
+</div>
