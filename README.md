@@ -328,5 +328,5 @@ No `LICENSE` file is currently committed in this repository. All rights remain w
 ---
 
 <div align="center">
-  <sub><strong>ASCII.CORE</strong> · <a href="https://soham-ghosal.github.io/Image-to-ASCII-Converter/">Launch Web Studio</a> · <a href="#live-web-application">Direct Link</a> · <a href="#ascii-core">Back to Top</a></sub>
+  <sub><strong>ASCII.CORE</strong> · <a href="https://soham-ghosal.github.io/Image-to-ASCII-Converter/">Launch Web Studio</a> · <a href="#live-web-application">Direct Link</a> · <a href="#4-quick-start">Quick Start</a></sub>
 </div>
