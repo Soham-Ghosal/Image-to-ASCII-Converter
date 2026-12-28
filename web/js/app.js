@@ -2083,13 +2083,14 @@
 
     let panning = false, panX = 0, panY = 0, startSL = 0, startST = 0;
     el.stage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") return;
       if (e.button !== 0 || comparing || peeking || !el.stage.classList.contains("is-pannable")) return;
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button, a, input")) return;
       panning = true;
       panX = e.clientX; panY = e.clientY;
       startSL = el.stage.scrollLeft; startST = el.stage.scrollTop;
       el.stage.classList.add("is-panning");
-      el.stage.setPointerCapture(e.pointerId);
+      try { el.stage.setPointerCapture(e.pointerId); } catch (_) {}
     });
     el.stage.addEventListener("pointermove", (e) => {
       if (!panning) return;
